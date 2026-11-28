@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Sustainability & Green Credits')}"></th:block>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('sustainability')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Green Credits & ESG','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-leaf"></i> Corporate Decarbonization Hub</span>
+          <h2 style="margin:4px 0;">Green Credit Programme (GCP) & Sustainability</h2>
+          <p class="text-sm" style="margin:0;">Track your Scope-3 decarbonization, carbon avoidance credits, and transparent ESG certification metrics.</p>
+          <div class="personalized-tags">
+            <span class="streak-pill"><i class="fa-solid fa-certificate text-success"></i> Registered Industry: <strong th:text="${company.industryType != null ? company.industryType : 'Corporate Offtaker'}">Biofuel</strong></span>
+            <span class="user-tier-badge" 
+                  th:classappend="${company.greenScore >= 1000 ? 'tier-badge-platinum' : (company.greenScore >= 500 ? 'tier-badge-gold' : (company.greenScore >= 250 ? 'tier-badge-silver' : 'tier-badge-bronze'))}">
+              <i class="fa-solid" th:classappend="${company.greenScore >= 1000 ? 'fa-gem' : (company.greenScore >= 500 ? 'fa-crown' : (company.greenScore >= 250 ? 'fa-award' : 'fa-seedling'))}"></i>
+              <span th:text="${company.greenScore >= 1000 ? 'Platinum Tier' : (company.greenScore >= 500 ? 'Gold Tier' : (company.greenScore >= 250 ? 'Silver Tier' : 'Bronze Tier'))}">Tier</span>
+            </span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <a th:href="@{/company/reports}" class="btn btn-primary btn-sm">Download ESG Certificate <i class="fa-solid fa-file-arrow-down"></i></a>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="stat-grid" style="margin-bottom:24px;">
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#E8F8F5; color:#117A65;"><i class="fa-solid fa-seedling"></i></div>
+          <div class="stat-value" th:text="${company.greenScore != null ? company.greenScore : 0}">0</div>
+          <div class="stat-label">Accumulated Green Credits</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#EBF5FB; color:#2471A3;"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+          <div class="stat-value" th:text="${#numbers.formatDecimal(company.carbonSaved != null ? company.carbonSaved : 0.0, 1, 2)} + ' t'">0.00 t</div>
+          <div class="stat-label">CO₂ Equivalent Prevented</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#FEF9E7; color:#B78103;"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="stat-value" th:text="${purchases != null ? purchases.size() : 0}">0</div>
+          <div class="stat-label">Certified Biomass Lots</div>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-icon" style="background:#F4ECF7; color:#7D3C98;"><i class="fa-solid fa-coins"></i></div>
+          <div class="stat-value" th:text="'₹' + ${#numbers.formatDecimal((company.greenScore != null ? company.greenScore : 0) * 350, 0, 'COMMA', 0, 'POINT')}">₹0</div>
+          <div class="stat-label">Estimated Carbon Offset Value</div>
+        </div>
+      </div>
+
+      <!-- Interactive Calculator Section -->
+      <div class="calc-card">
+        <div class="flex justify-between items-center" style="margin-bottom:18px; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="eyebrow"><i class="fa-solid fa-calculator"></i> Live Simulator</span>
+            <h3 style="margin:2px 0;">Green Credit & Carbon Avoidance Calculator</h3>
+            <p class="text-sm text-muted" style="margin:0;">Simulate the emissions prevented and credits earned before placing your biomass orders.</p>
+          </div>
+          <span id="outTier" class="user-tier-badge tier-badge-silver"><i class="fa-solid fa-award"></i> Silver Tier</span>
+        </div>
+
+        <form id="greenCreditCalcForm" onsubmit="return false;">
+          <div class="calc-grid">
+            
+            <!-- Left Inputs -->
+            <div>
+              <div class="field">
+                <label for="calcResidueType"><i class="fa-solid fa-wheat-awn text-leaf"></i> Biomass Crop Residue Type</label>
+                <select id="calcResidueType" class="input">
+                  <option value="Rice Straw" selected>Paddy / Rice Straw (High stubble burning risk)</option>
+                  <option value="Rice Husk">Rice Husk (Milling byproduct)</option>
+                  <option value="Sugarcane Bagasse">Sugarcane Bagasse (Sugar mill residue)</option>
+                  <option value="Wheat Straw">Wheat Straw (Post-Rabi crop residue)</option>
+                  <option value="Cotton Stalks">Cotton Stalks (Dry woody residue)</option>
+                  <option value="Mustard Husk">Mustard Husk (Oilseed byproduct)</option>
+                </select>
+                <span class="hint">Different crop residues have distinct emission factors when diverted from open field burning.</span>
+              </div>
+
+              <div class="field">
+                <label for="calcQuantity"><i class="fa-solid fa-weight-hanging text-leaf"></i> Sourcing Quantity (Kilograms)</label>
+                <input type="number" id="calcQuantity" class="input" value="5000" min="100" max="1000000" step="100"/>
+                <span class="hint">e.g. 5,000 kg = 5 Metric Tons</span>
+              </div>
+
+              <div class="formula-box">
+                <strong><i class="fa-solid fa-square-root-variable"></i> Standard Calculation Formula:</strong><br/>
+                $$\text{Green Credits} = \left(\frac{\text{Quantity (kg)}}{1000} \times E_f \times A_f\right) \times 10 + \text{Bonus}$$
+                <div style="font-size:.76rem; color:var(--ink-500); margin-top:4px;">
+                  Where $E_f$ = Specific crop residue emission factor (1.20 – 1.52 t CO₂e / MT), and $A_f$ = Burning avoidance baseline factor (1.0).
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Output KPI Grid -->
+            <div>
+              <div class="calc-kpi-grid">
+                <div class="calc-kpi-card">
+                  <div class="lbl">Green Credits</div>
+                  <div class="val" id="outCredits" style="color:var(--forest-800);">87</div>
+                  <div class="text-xs text-muted">Accredited Credits</div>
+                </div>
+                <div class="calc-kpi-card">
+                  <div class="lbl">CO₂ Prevented</div>
+                  <div class="val" id="outCo2" style="color:#2E7D32;">7.60 t</div>
+                  <div class="text-xs text-muted">Metric Tons GHG</div>
+                </div>
+                <div class="calc-kpi-card">
+                  <div class="lbl">PM2.5 Prevented</div>
+                  <div class="val" id="outPm" style="color:#D35400;">16.0 kg</div>
+                  <div class="text-xs text-muted">Toxic air particulate</div>
+                </div>
+                <div class="calc-kpi-card">
+                  <div class="lbl">Market ESG Value</div>
+                  <div class="val" id="outValue" style="color:#1E7A6F;">₹30,450</div>
+                  <div class="text-xs text-muted">Benchmark @ ₹350/credit</div>
+                </div>
+              </div>
+
+              <div class="card card-tight" style="margin-top:16px; background:rgba(255,255,255,0.9);">
+                <div class="flex items-center gap-3">
+                  <i class="fa-solid fa-award text-success" style="font-size:1.4rem;"></i>
+                  <div>
+                    <h4 style="margin:0 0 2px; font-size:.92rem;">Audit-Ready Certification</h4>
+                    <p class="text-xs text-muted" style="margin:0;">Every purchase through Ecomatrix is logged on the tamper-proof ledger for CSRD & BRSR compliance.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+      <!-- Detailed Framework & Factor Reference Table -->
+      <div class="grid" style="grid-template-columns:1.3fr 1fr; margin-bottom:24px;">
+        
+        <!-- Factor Table -->
+        <div class="card">
+          <h4><i class="fa-solid fa-table-list text-leaf"></i> Crop Residue Emissions Avoidance Index</h4>
+          <p class="text-sm text-muted">Official emissions avoided when residues are procured via Ecomatrix rather than burned in fields (IPCC & MoEFCC guidelines):</p>
+          
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Biomass Type</th>
+                  <th>CO₂e Avoided / MT</th>
+                  <th>Smoke & PM2.5 Risk</th>
+                  <th>Credits / MT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Paddy / Rice Straw</strong></td>
+                  <td><span class="badge badge-green">1.52 t CO₂e</span></td>
+                  <td><span class="badge badge-red">Severe (Stubble)</span></td>
+                  <td><strong>17 Credits</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Rice Husk</strong></td>
+                  <td><span class="badge badge-green">1.46 t CO₂e</span></td>
+                  <td><span class="badge badge-amber">Moderate</span></td>
+                  <td><strong>16 Credits</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Cotton Stalks</strong></td>
+                  <td><span class="badge badge-green">1.40 t CO₂e</span></td>
+                  <td><span class="badge badge-amber">High Field Burn</span></td>
+                  <td><strong>15 Credits</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Wheat Straw</strong></td>
+                  <td><span class="badge badge-green">1.35 t CO₂e</span></td>
+                  <td><span class="badge badge-amber">Post-harvest burn</span></td>
+                  <td><strong>15 Credits</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Mustard Husk</strong></td>
+                  <td><span class="badge badge-green">1.28 t CO₂e</span></td>
+                  <td><span class="badge badge-blue">Low</span></td>
+                  <td><strong>14 Credits</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Sugarcane Bagasse</strong></td>
+                  <td><span class="badge badge-green">1.20 t CO₂e</span></td>
+                  <td><span class="badge badge-blue">Moderate</span></td>
+                  <td><strong>13 Credits</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tier Hierarchy & ESG Benefits -->
+        <div class="card">
+          <h4><i class="fa-solid fa-layer-group text-leaf"></i> Green Credit Tier System</h4>
+          <p class="text-sm text-muted">Progression milestones unlocked as your procurement volume grows:</p>
+          
+          <div style="display:flex; flex-direction:column; gap:12px; margin-top:14px;">
+            <div class="card card-tight" style="border-left:4px solid var(--tier-bronze);">
+              <div class="flex justify-between items-center">
+                <span class="user-tier-badge tier-badge-bronze"><i class="fa-solid fa-seedling"></i> Bronze</span>
+                <span class="text-xs font-bold text-muted">0 – 249 Credits</span>
+              </div>
+              <p class="text-xs text-muted" style="margin:4px 0 0;">Basic certified ESG impact tracking and digital purchase receipts.</p>
+            </div>
+
+            <div class="card card-tight" style="border-left:4px solid var(--tier-silver);">
+              <div class="flex justify-between items-center">
+                <span class="user-tier-badge tier-badge-silver"><i class="fa-solid fa-award"></i> Silver</span>
+                <span class="text-xs font-bold text-muted">250 – 499 Credits</span>
+              </div>
+              <p class="text-xs text-muted" style="margin:4px 0 0;">Priority matching with large farmer cooperatives and quarterly carbon audit statements.</p>
+            </div>
+
+            <div class="card card-tight" style="border-left:4px solid var(--tier-gold);">
+              <div class="flex justify-between items-center">
+                <span class="user-tier-badge tier-badge-gold"><i class="fa-solid fa-crown"></i> Gold</span>
+                <span class="text-xs font-bold text-muted">500 – 999 Credits</span>
+              </div>
+              <p class="text-xs text-muted" style="margin:4px 0 0;">Verified Scope-3 certificate with BRSR compliance tag for annual reporting.</p>
+            </div>
+
+            <div class="card card-tight" style="border-left:4px solid var(--tier-platinum); background:#F4FCF8;">
+              <div class="flex justify-between items-center">
+                <span class="user-tier-badge tier-badge-platinum"><i class="fa-solid fa-gem"></i> Platinum Leader</span>
+                <span class="text-xs font-bold" style="color:#117A65;">1000+ Credits</span>
+              </div>
+              <p class="text-xs text-muted" style="margin:4px 0 0;">Top-tier industry recognition, custom API data export, and direct carbon registry transfer.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Notifications')}"></th:block>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('notifications')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Notifications','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body" style="max-width:780px;">
+      
+      <div class="page-head">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-bell"></i> Activity Inbox</span>
+          <h2 style="margin:2px 0;">Notifications &amp; Alerts</h2>
+          <p class="text-sm text-muted" style="margin:0;">Instant updates regarding bids received, payments settled, and platform announcements.</p>
+        </div>
+        <form th:action="@{/farmer/notifications/mark-all-read}" method="post" style="margin:0;">
+          <button type="submit" class="btn btn-outline btn-sm"><i class="fa-solid fa-check-double"></i> Mark all as read</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div th:each="n : ${notifications}" style="display:flex; gap:16px; padding:18px 0; border-bottom:1px solid rgba(27,67,50,0.06); align-items:flex-start;">
+          <div style="width:42px; height:42px; border-radius:14px; background:var(--role-accent-soft); color:var(--role-accent); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:1.1rem;">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <div style="flex:1;">
+            <div class="flex justify-between items-center">
+              <strong style="color:var(--forest-900); font-size:.95rem;" th:text="${n.title}">Notification Title</strong>
+              <span class="text-xs text-muted" th:text="${#temporals.format(n.createdAt, 'dd MMM, hh:mm a')}">Time</span>
+            </div>
+            <p class="text-sm text-muted" style="margin:4px 0 0;" th:text="${n.body}">Body description text</p>
+          </div>
+        </div>
+
+        <div class="empty-state" th:if="${notifications.isEmpty()}" style="padding:48px 20px;">
+          <div class="icon-wrap" style="width:68px; height:68px; border-radius:50%; background:var(--role-accent-soft); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:1.6rem; color:var(--leaf-600);">
+            <i class="fa-regular fa-bell-slash"></i>
+          </div>
+          <h4>You're all caught up!</h4>
+          <p class="text-sm text-muted">You have no unread notifications at this time.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

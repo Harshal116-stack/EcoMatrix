@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Listing Details')}"></th:block>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('listings')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Listing Details','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body">
+      
+      <a th:href="@{/farmer/my-listings}" class="btn btn-outline btn-sm" style="margin-bottom:20px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to My Listings
+      </a>
+
+      <div class="grid" style="grid-template-columns:1fr 1.3fr; gap:28px; align-items:start;">
+        
+        <!-- Left: Image Presentation -->
+        <div>
+          <div class="card" style="padding:16px; margin-bottom:20px;">
+            <div class="product-thumb" style="height:320px; border-radius:var(--r-lg);" th:style="${product.imagePath == null} ? 'height:320px; border-radius:var(--r-lg); background:linear-gradient(135deg,#8FBF6F,#3F9463);' : 'height:320px; border-radius:var(--r-lg);'">
+              <img th:if="${product.imagePath != null}" th:src="@{${product.imagePath}}" alt=""/>
+              <i th:unless="${product.imagePath != null}" class="fa-solid fa-seedling thumb-icon" style="font-size:3.5rem;"></i>
+              <span class="badge cat-badge" style="background:rgba(0,0,0,0.6); color:#fff;" th:text="${product.category}">Category</span>
+              <span class="badge carbon-badge badge-green" th:text="${product.carbonSaved} + ' kg CO₂e'">0 kg</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Listing Specs & Bids Received Table -->
+        <div>
+          <div class="card" style="margin-bottom:20px;">
+            <div class="flex justify-between items-center" style="margin-bottom:8px;">
+              <span class="badge badge-green" th:text="${product.category}">Category</span>
+              <span class="badge" th:classappend="${product.status.name() == 'ACTIVE'} ? 'badge-green' : 'badge-neutral'" th:text="${product.status}">ACTIVE</span>
+            </div>
+
+            <h1 style="font-size:1.85rem; margin:4px 0 10px;" th:text="${product.name}">Product Name</h1>
+            <p class="text-sm text-muted" th:text="${product.description != null and !product.description.isBlank() ? product.description : 'Standard crop residue listed from this season.'}">Description</p>
+
+            <div class="grid" style="grid-template-columns:repeat(3, 1fr); gap:12px; margin:20px 0;">
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9);">
+                <div class="text-xs text-muted uppercase font-bold">Quantity</div>
+                <div style="font-family:var(--font-display); font-size:1.25rem; font-weight:800; color:var(--forest-900);" th:text="${product.quantity} + ' kg'">0 kg</div>
+              </div>
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9);">
+                <div class="text-xs text-muted uppercase font-bold">Asking Price</div>
+                <div style="font-family:var(--font-display); font-size:1.25rem; font-weight:800; color:var(--forest-800);" th:text="'₹' + ${product.price} + '/kg'">₹0</div>
+              </div>
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9);">
+                <div class="text-xs text-muted uppercase font-bold">Location</div>
+                <div style="font-size:.9rem; font-weight:700; color:var(--ink-800);" th:text="${product.location}">-</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bids Received on this Listing -->
+          <div class="card">
+            <div class="flex justify-between items-center" style="margin-bottom:14px;">
+              <h4 style="margin:0;"><i class="fa-solid fa-gavel text-leaf"></i> Bids on this Listing</h4>
+              <span class="badge badge-blue" th:text="${bids.size()} + ' offers'">0 offers</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Offered Rate</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="b : ${bids}">
+                    <td>
+                      <strong th:text="${b.company.fullName}">Company</strong>
+                      <div class="text-xs text-muted" th:text="${b.company.industryType}">Sector</div>
+                    </td>
+                    <td>
+                      <strong style="color:var(--forest-800); font-family:var(--font-display); font-size:1.05rem;" th:text="'₹' + ${b.pricePerUnit} + '/kg'">₹0</strong>
+                    </td>
+                    <td>
+                      <span class="badge" th:classappend="${b.status.name() == 'ACCEPTED'} ? 'badge-green' : (${b.status.name() == 'REJECTED'} ? 'badge-red' : 'badge-amber')" th:text="${b.status}">PENDING</span>
+                    </td>
+                  </tr>
+                  <tr th:if="${bids.isEmpty()}">
+                    <td colspan="3" class="text-center text-muted text-sm" style="padding:24px 0;">No bids received yet on this listing.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <a th:href="@{/farmer/received-bids}" class="btn btn-outline btn-block" style="margin-top:16px;">
+              Manage All Bids &rarr;
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

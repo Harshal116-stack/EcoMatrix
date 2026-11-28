@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Upload Product')}"></th:block>
+  <style>
+    .cat-pill-grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:10px;
+      margin-bottom:18px;
+    }
+    @media (max-width:600px){ .cat-pill-grid{ grid-template-columns:repeat(2, 1fr); } }
+    .cat-pill-item{
+      border:1.5px solid rgba(27,67,50,0.12);
+      border-radius:var(--r-md);
+      padding:12px 10px;
+      text-align:center;
+      cursor:pointer;
+      background:rgba(255,255,255,0.7);
+      transition:all var(--dur-fast);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:6px;
+    }
+    .cat-pill-item:hover{ border-color:var(--leaf-500); background:#fff; transform:translateY(-2px); }
+    .cat-pill-item input{ display:none; }
+    .cat-pill-item.active{
+      border-color:var(--leaf-500);
+      background:#E5F6EC;
+      box-shadow:0 4px 14px rgba(47,122,82,0.15);
+    }
+    .cat-pill-item i{ font-size:1.3rem; color:var(--ink-500); }
+    .cat-pill-item.active i{ color:var(--leaf-600); }
+    .cat-pill-item span{ font-size:.8rem; font-weight:700; color:var(--forest-900); }
+
+    .live-carbon-preview{
+      background:linear-gradient(135deg, #E8F8F5 0%, #FAF8F3 100%);
+      border:1px solid #A3E4D7;
+      border-radius:var(--r-md);
+      padding:16px;
+      margin:18px 0;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .field-error{ color:var(--danger); font-size:.76rem; margin-top:2px; font-weight:600; }
+  </style>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('upload')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Upload Product','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body" style="max-width:760px;">
+      
+      <div class="card">
+        <div style="margin-bottom:20px;">
+          <span class="eyebrow"><i class="fa-solid fa-cloud-arrow-up"></i> New Listing</span>
+          <h2 style="margin:4px 0;">Upload Agricultural Byproduct</h2>
+          <p class="text-sm text-muted" style="margin:0;">List your crop residues directly on the marketplace to receive bids from verified industries.</p>
+        </div>
+
+        <form th:action="@{/farmer/upload-product}" th:object="${productForm}" method="post" enctype="multipart/form-data">
+          
+          <!-- Category Picker Pills -->
+          <div class="field">
+            <label><i class="fa-solid fa-wheat-awn text-leaf"></i> Residue Category</label>
+            <div class="cat-pill-grid" id="catGrid">
+              <label class="cat-pill-item" th:classappend="${productForm.category == 'Rice Straw'} ? 'active'">
+                <input type="radio" th:field="*{category}" value="Rice Straw"/>
+                <i class="fa-solid fa-wheat-awn"></i>
+                <span>Rice Straw</span>
+              </label>
+              <label class="cat-pill-item" th:classappend="${productForm.category == 'Rice Husk'} ? 'active'">
+                <input type="radio" th:field="*{category}" value="Rice Husk"/>
+                <i class="fa-solid fa-seedling"></i>
+                <span>Rice Husk</span>
+              </label>
+              <label class="cat-pill-item" th:classappend="${productForm.category == 'Sugarcane Bagasse'} ? 'active'">
+                <input type="radio" th:field="*{category}" value="Sugarcane Bagasse"/>
+                <i class="fa-solid fa-cubes-stacked"></i>
+                <span>Sugarcane Bagasse</span>
+              </label>
+              <label class="cat-pill-item" th:classappend="${productForm.category == 'Wheat Straw'} ? 'active'">
+                <input type="radio" th:field="*{category}" value="Wheat Straw"/>
+                <i class="fa-solid fa-plant-wilt"></i>
+                <span>Wheat Straw</span>
+              </label>
+              <label class="cat-pill-item" th:classappend="${productForm.category == 'Cotton Stalk'} ? 'active'">
+                <input type="radio" th:field="*{category}" value="Cotton Stalk"/>
+                <i class="fa-solid fa-feather-pointed"></i>
+                <span>Cotton Stalk</span>
+              </label>
+              <label class="cat-pill-item" th:classappend="${productForm.category == 'Coconut Shell'} ? 'active'">
+                <input type="radio" th:field="*{category}" value="Coconut Shell"/>
+                <i class="fa-solid fa-circle-dot"></i>
+                <span>Coconut Shell</span>
+              </label>
+            </div>
+            <p class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></p>
+          </div>
+
+          <!-- Quantity & Price Inputs with Live Impact Preview -->
+          <div class="grid" style="grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="field">
+              <label><i class="fa-solid fa-weight-hanging"></i> Quantity Available (kg)</label>
+              <input class="input" type="number" step="0.1" id="uploadQuantity" th:field="*{quantity}" placeholder="e.g. 2400" required/>
+              <p class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></p>
+            </div>
+            <div class="field">
+              <label><i class="fa-solid fa-indian-rupee-sign"></i> Asking Price (₹/kg)</label>
+              <input class="input" type="number" step="0.1" th:field="*{price}" placeholder="e.g. 8.5" required/>
+              <p class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></p>
+            </div>
+          </div>
+
+          <!-- Live Carbon & Green Credit Preview -->
+          <div class="live-carbon-preview">
+            <div class="flex items-center gap-3">
+              <div class="avatar avatar-sm" style="background:#16A085;"><i class="fa-solid fa-leaf"></i></div>
+              <div>
+                <strong style="font-size:.88rem; color:var(--forest-900);">Projected Carbon Avoidance</strong>
+                <div class="text-xs text-muted">Emissions avoided by diverting from open-field burning</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span id="liveCarbonVal" style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:#117A65;">0 kg CO₂e</span>
+            </div>
+          </div>
+
+          <!-- Location & Description -->
+          <div class="field">
+            <label><i class="fa-solid fa-location-dot"></i> Pickup Location (Village / District, State)</label>
+            <input class="input" th:field="*{location}" placeholder="e.g. Niphad, Nashik, Maharashtra" required/>
+            <p class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></p>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-align-left"></i> Description &amp; Quality Details</label>
+            <textarea class="input" rows="3" th:field="*{description}" placeholder="Moisture level, packaging (baled/loose), accessibility for transport trucks..."></textarea>
+          </div>
+
+          <!-- Photo Upload Area -->
+          <div class="field">
+            <label><i class="fa-solid fa-camera"></i> Byproduct Photo (Recommended)</label>
+            <input class="input" type="file" name="image" accept="image/png,image/jpeg,image/webp"/>
+            <span class="hint">JPG, PNG or WEBP, up to 5MB. Clear photos attract 3x more corporate bids.</span>
+            <p class="field-error" th:if="${imageError != null}" th:text="${imageError}"></p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:16px;">
+            Publish to Marketplace <i class="fa-solid fa-check"></i>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Category Pill Activation
+  document.querySelectorAll('.cat-pill-item input').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      document.querySelectorAll('.cat-pill-item').forEach(function(el){ el.classList.remove('active'); });
+      radio.closest('.cat-pill-item').classList.add('active');
+    });
+  });
+
+  // Live Carbon Preview Calculation
+  var qtyInput = document.getElementById('uploadQuantity');
+  var carbonDisplay = document.getElementById('liveCarbonVal');
+  if (qtyInput && carbonDisplay) {
+    qtyInput.addEventListener('input', function() {
+      var qty = parseFloat(qtyInput.value) || 0;
+      var carbon = Math.round(qty * 0.31 * 10.0) / 10.0;
+      carbonDisplay.innerText = carbon.toLocaleString() + ' kg CO₂e';
+    });
+  }
+</script>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

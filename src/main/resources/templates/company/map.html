@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Farmer Map & Stock')}"></th:block>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('map')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Farmer Map & Stock','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-map-location-dot"></i> Geographical Sourcing Radar</span>
+          <h2 style="margin:4px 0;">Find Nearby Farmers & Agro-Residue Stocks</h2>
+          <p class="text-sm" style="margin:0;">Locate local crop residue stocks to reduce transport haulage emissions, lower logistics costs, and maximize Green Credits.</p>
+          <div class="personalized-tags">
+            <span class="streak-pill"><i class="fa-solid fa-building-wheat text-success"></i> Plant Base: <strong th:text="${company.location != null ? company.location : 'Maharashtra'}">Nashik</strong></span>
+            <span class="streak-pill"><i class="fa-solid fa-truck-moving"></i> Low Scope-3 Logistics Filter</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <a th:href="@{/company/requirement-board}" class="btn btn-primary btn-sm">Post Sourcing Demand <i class="fa-solid fa-clipboard-plus"></i></a>
+        </div>
+      </div>
+
+      <!-- Map & Listings Layout -->
+      <div class="map-layout">
+        
+        <!-- Map Canvas -->
+        <div class="map-card-wrapper">
+          <div class="map-toolbar">
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-muted font-bold uppercase"><i class="fa-solid fa-layer-group"></i> Crop:</span>
+              <select id="cropFilter" class="input" style="padding:4px 10px; font-size:.82rem; height:34px;">
+                <option value="all">All Residues</option>
+                <option value="Rice Husk">Rice Husk</option>
+                <option value="Sugarcane Bagasse">Sugarcane Bagasse</option>
+                <option value="Wheat Straw">Wheat Straw</option>
+                <option value="Cotton Stalks">Cotton Stalks</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="badge badge-green"><i class="fa-solid fa-boxes-stacked"></i> <span id="listingCount" th:text="${products.size()}">0</span> Active Stocks</span>
+              <span class="badge badge-blue"><i class="fa-solid fa-users"></i> <span th:text="${farmers.size()}">0</span> Verified Farmers</span>
+            </div>
+          </div>
+
+          <div id="companyMap" class="map-canvas"></div>
+        </div>
+
+        <!-- Right Side Listings Cards -->
+        <div class="map-sidebar-list">
+          <h4 style="margin:0 0 6px;"><i class="fa-solid fa-seedling text-leaf"></i> Available Byproduct Stocks</h4>
+          
+          <div th:each="p : ${products}" 
+               class="location-item-card" 
+               th:attr="data-id=${p.id}, data-lat=${p.latitudeOrDefault}, data-lng=${p.longitudeOrDefault}, data-crop=${p.category}, data-title=${p.name}">
+            <div class="flex justify-between items-center" style="margin-bottom:6px;">
+              <span class="badge badge-green" th:text="${p.category}">Rice Husk</span>
+              <strong style="color:var(--forest-800); font-size:1.05rem;">₹<span th:text="${p.price}">0</span><small class="text-xs text-muted">/kg</small></strong>
+            </div>
+            <h4 style="margin:0 0 4px;" th:text="${p.name}">Product Name</h4>
+            <div class="text-xs text-muted" style="margin-bottom:4px;">
+              <i class="fa-solid fa-weight-hanging"></i> Stock: <strong th:text="${p.quantity} + ' kg'">0 kg</strong> &bull; <i class="fa-solid fa-location-dot"></i> <span th:text="${p.location}">Location</span>
+            </div>
+            <div class="text-xs" style="margin-bottom:8px;">
+              <i class="fa-solid fa-user-tag text-muted"></i> Farmer: <strong th:text="${p.farmer.fullName}">Farmer</strong>
+            </div>
+
+            <div class="contact-links">
+              <a th:href="@{'/company/product/' + ${p.id}}" class="contact-btn btn-call" style="background:var(--forest-800); color:#fff; border-color:var(--forest-800);" title="Place Bid">
+                <i class="fa-solid fa-gavel"></i> Bid Now
+              </a>
+              <a th:if="${p.farmer.phone != null}" th:href="'tel:' + ${p.farmer.phone}" class="contact-btn btn-call" title="Call Farmer">
+                <i class="fa-solid fa-phone"></i> Call
+              </a>
+              <a th:if="${p.farmer.phone != null}" th:href="'https://wa.me/' + ${#strings.replace(#strings.replace(p.farmer.phone,'+',''),' ','')}" target="_blank" class="contact-btn btn-whatsapp" title="WhatsApp Farmer">
+                <i class="fa-brands fa-whatsapp"></i> Chat
+              </a>
+            </div>
+          </div>
+
+          <div th:if="${products.isEmpty()}" class="empty-state">
+            <i class="fa-solid fa-box-open" style="font-size:2rem; color:var(--ink-300);"></i>
+            <p class="text-sm text-muted" style="margin-top:8px;">No active farmer stocks found in this area.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+document.addEventListener('DOMContentLoaded', function() {
+  var userLat = /*[[${company.latitudeOrDefault}]]*/ 19.9975;
+  var userLng = /*[[${company.longitudeOrDefault}]]*/ 73.7898;
+  var userName = /*[[${company.fullName}]]*/ 'Your Facility';
+
+  var map = L.map('companyMap').setView([userLat, userLng], 9);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Facility Home Marker
+  var facilityIcon = L.divIcon({
+    className: 'custom-leaflet-pin company-pin',
+    html: '<i class="fa-solid fa-industry"></i>',
+    iconSize: [38, 38],
+    iconAnchor: [19, 19]
+  });
+
+  L.marker([userLat, userLng], {icon: facilityIcon})
+    .addTo(map)
+    .bindPopup('<strong>' + userName + ' (Your Plant)</strong><br><span class="text-xs text-muted">Procurement Facility</span>')
+    .openPopup();
+
+  // Farmer listing pin icon
+  var farmIcon = L.divIcon({
+    className: 'custom-leaflet-pin',
+    html: '<i class="fa-solid fa-seedling" style="color:#2F7A52;"></i>',
+    iconSize: [36, 36],
+    iconAnchor: [18, 18]
+  });
+
+  var cards = document.querySelectorAll('.location-item-card');
+  var markers = [];
+
+  cards.forEach(function(card) {
+    var lat = parseFloat(card.getAttribute('data-lat'));
+    var lng = parseFloat(card.getAttribute('data-lng'));
+    var title = card.getAttribute('data-title');
+    var crop = card.getAttribute('data-crop');
+    var id = card.getAttribute('data-id');
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      var popupContent = '<div class="map-popup-card">' +
+        '<h4>' + title + '</h4>' +
+        '<span class="popup-tag badge badge-green">' + crop + '</span>' +
+        '<div style="margin-top:6px; display:flex; gap:6px;">' +
+        '<a href="/company/product/' + id + '" class="contact-btn btn-call" style="background:var(--forest-800); color:#fff;"><i class="fa-solid fa-gavel"></i> Bid</a>' +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng + '" target="_blank" class="contact-btn btn-nav"><i class="fa-solid fa-diamond-turn-right"></i> Route</a>' +
+        '</div>' +
+        '</div>';
+
+      var marker = L.marker([lat, lng], {icon: farmIcon})
+        .addTo(map)
+        .bindPopup(popupContent);
+
+      markers.push({id: id, crop: crop, marker: marker, lat: lat, lng: lng, card: card});
+
+      card.addEventListener('click', function() {
+        map.flyTo([lat, lng], 13);
+        marker.openPopup();
+        cards.forEach(function(c) { c.classList.remove('highlighted'); });
+        card.classList.add('highlighted');
+      });
+    }
+  });
+
+  // Fit bounds
+  if (markers.length > 0) {
+    var group = new L.featureGroup(markers.map(function(m){ return m.marker; }));
+    group.addLayer(L.marker([userLat, userLng]));
+    map.fitBounds(group.getBounds().pad(0.15));
+  }
+
+  // Crop filter
+  var cropSelect = document.getElementById('cropFilter');
+  if (cropSelect) {
+    cropSelect.addEventListener('change', function() {
+      var sel = cropSelect.value;
+      var visibleCount = 0;
+      markers.forEach(function(item) {
+        if (sel === 'all' || item.crop === sel) {
+          map.addLayer(item.marker);
+          item.card.style.display = 'block';
+          visibleCount++;
+        } else {
+          map.removeLayer(item.marker);
+          item.card.style.display = 'none';
+        }
+      });
+      document.getElementById('listingCount').innerText = visibleCount;
+    });
+  }
+});
+/*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- HEAD FRAGMENT -->
+<th:block th:fragment="head(pageTitle)">
+    <meta charset="UTF-8"/>
+    <title th:text="${pageTitle} + ' — Ecomatrix'">Ecomatrix</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="icon" type="image/x-icon" th:href="@{/images/favicon.ico}"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" th:href="@{/css/variables.css}"/>
+    <link rel="stylesheet" th:href="@{/css/base.css}"/>
+    <link rel="stylesheet" th:href="@{/css/components.css}"/>
+</th:block>
+
+<!-- FARMER SIDEBAR -->
+<aside class="sidebar" id="sidebar" th:fragment="sidebarFarmer(active)">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="sidebar-head">
+        <img th:src="@{/images/logo-icon.png}" alt="Ecomatrix" style="width:38px; height:38px; object-fit:contain; border-radius:10px; background:rgba(255,255,255,0.08); padding:3px;" />
+        <div class="brand-info">
+            <div class="brand-txt">Ecomatrix</div>
+            <div class="brand-sub">Farmer Portal</div>
+        </div>
+    </div>
+
+    <div class="side-section-title">Workspace</div>
+    <nav class="side-nav">
+        <a th:href="@{/farmer/dashboard}" class="side-link" th:classappend="${active == 'dashboard'} ? 'active'">
+            <i class="fa-solid fa-house"></i><span class="side-label">Dashboard</span>
+        </a>
+        <a th:href="@{/farmer/upload-product}" class="side-link" th:classappend="${active == 'upload'} ? 'active'">
+            <i class="fa-solid fa-cloud-arrow-up"></i><span class="side-label">Upload Byproduct</span>
+        </a>
+        <a th:href="@{/farmer/my-listings}" class="side-link" th:classappend="${active == 'listings'} ? 'active'">
+            <i class="fa-solid fa-boxes-stacked"></i><span class="side-label">My Listings</span>
+        </a>
+        <a th:href="@{/farmer/received-bids}" class="side-link" th:classappend="${active == 'bids'} ? 'active'">
+            <i class="fa-solid fa-gavel"></i><span class="side-label">Received Bids</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Market & Radar</div>
+    <nav class="side-nav">
+        <a th:href="@{/farmer/map}" class="side-link" th:classappend="${active == 'map'} ? 'active'">
+            <i class="fa-solid fa-map-location-dot"></i><span class="side-label">Biomass Map & Buyers</span>
+        </a>
+        <a th:href="@{/farmer/sales-history}" class="side-link" th:classappend="${active == 'sales'} ? 'active'">
+            <i class="fa-solid fa-receipt"></i><span class="side-label">Sales History</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">ESG & Guidance</div>
+    <nav class="side-nav">
+        <a th:href="@{/farmer/reports}" class="side-link" th:classappend="${active == 'reports'} ? 'active'">
+            <i class="fa-solid fa-chart-line"></i><span class="side-label">Reports & Credits</span>
+        </a>
+        <a th:href="@{/farmer/tutorial}" class="side-link" th:classappend="${active == 'tutorial'} ? 'active'">
+            <i class="fa-solid fa-graduation-cap"></i><span class="side-label">Getting Started</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Account</div>
+    <nav class="side-nav">
+        <a th:href="@{/farmer/notifications}" class="side-link" th:classappend="${active == 'notifications'} ? 'active'">
+            <i class="fa-solid fa-bell"></i><span class="side-label">Notifications</span>
+            <span class="count" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">1</span>
+        </a>
+        <a th:href="@{/farmer/profile}" class="side-link" th:classappend="${active == 'profile'} ? 'active'">
+            <i class="fa-solid fa-user"></i><span class="side-label">Farm Profile</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-foot">
+        <div class="sidebar-user-dock">
+            <div class="avatar avatar-sm" th:text="${currentUser != null ? #strings.substring(currentUser.fullName,0,1) : 'F'}">F</div>
+            <div class="dock-info">
+                <div class="dock-name" th:text="${currentUser != null ? currentUser.fullName : 'Farmer'}">Farmer Name</div>
+                <div class="dock-role">🌾 Verified Producer</div>
+            </div>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="icon-btn" style="width:28px; height:28px; background:none; border:none; color:rgba(255,255,255,0.6);" title="Log out">
+                    <i class="fa-solid fa-right-from-bracket" style="font-size:.85rem;"></i>
+                </button>
+            </form>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Collapse sidebar"><i class="fa-solid fa-angles-left"></i></button>
+    </div>
+</aside>
+
+<!-- COMPANY SIDEBAR -->
+<aside class="sidebar" id="sidebar" th:fragment="sidebarCompany(active)">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="sidebar-head">
+        <img th:src="@{/images/logo-icon.png}" alt="Ecomatrix" style="width:38px; height:38px; object-fit:contain; border-radius:10px; background:rgba(255,255,255,0.08); padding:3px;" />
+        <div class="brand-info">
+            <div class="brand-txt">Ecomatrix</div>
+            <div class="brand-sub">Corporate Buyer</div>
+        </div>
+    </div>
+
+    <div class="side-section-title">Procurement</div>
+    <nav class="side-nav">
+        <a th:href="@{/company/dashboard}" class="side-link" th:classappend="${active == 'dashboard'} ? 'active'">
+            <i class="fa-solid fa-house"></i><span class="side-label">Dashboard</span>
+        </a>
+        <a th:href="@{/company/marketplace}" class="side-link" th:classappend="${active == 'marketplace'} ? 'active'">
+            <i class="fa-solid fa-store"></i><span class="side-label">Marketplace</span>
+        </a>
+        <a th:href="@{/company/map}" class="side-link" th:classappend="${active == 'map'} ? 'active'">
+            <i class="fa-solid fa-map-location-dot"></i><span class="side-label">Farmer Map & Stock</span>
+        </a>
+        <a th:href="@{/company/requirement-board}" class="side-link" th:classappend="${active == 'requirements'} ? 'active'">
+            <i class="fa-solid fa-clipboard-list"></i><span class="side-label">Requirement Board</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Orders & Bids</div>
+    <nav class="side-nav">
+        <a th:href="@{/company/my-bids}" class="side-link" th:classappend="${active == 'bids'} ? 'active'">
+            <i class="fa-solid fa-gavel"></i><span class="side-label">My Bids</span>
+        </a>
+        <a th:href="@{/company/purchase-history}" class="side-link" th:classappend="${active == 'purchases'} ? 'active'">
+            <i class="fa-solid fa-bag-shopping"></i><span class="side-label">Purchase History</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Decarbonization</div>
+    <nav class="side-nav">
+        <a th:href="@{/company/sustainability}" class="side-link" th:classappend="${active == 'sustainability'} ? 'active'">
+            <i class="fa-solid fa-leaf"></i><span class="side-label">Green Credits & ESG</span>
+        </a>
+        <a th:href="@{/company/reports}" class="side-link" th:classappend="${active == 'reports'} ? 'active'">
+            <i class="fa-solid fa-chart-line"></i><span class="side-label">Reports & Invoices</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Account</div>
+    <nav class="side-nav">
+        <a th:href="@{/company/notifications}" class="side-link" th:classappend="${active == 'notifications'} ? 'active'">
+            <i class="fa-solid fa-bell"></i><span class="side-label">Notifications</span>
+            <span class="count" th:if="${unreadCount != null and unreadCount > 0}" th:text="${unreadCount}">1</span>
+        </a>
+        <a th:href="@{/company/profile}" class="side-link" th:classappend="${active == 'profile'} ? 'active'">
+            <i class="fa-solid fa-building"></i><span class="side-label">Enterprise Profile</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-foot">
+        <div class="sidebar-user-dock">
+            <div class="avatar avatar-sm" th:text="${currentUser != null ? #strings.substring(currentUser.fullName,0,1) : 'C'}">C</div>
+            <div class="dock-info">
+                <div class="dock-name" th:text="${currentUser != null ? currentUser.fullName : 'Company'}">Company Name</div>
+                <div class="dock-role">🏭 Offtaker</div>
+            </div>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="icon-btn" style="width:28px; height:28px; background:none; border:none; color:rgba(255,255,255,0.6);" title="Log out">
+                    <i class="fa-solid fa-right-from-bracket" style="font-size:.85rem;"></i>
+                </button>
+            </form>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Collapse sidebar"><i class="fa-solid fa-angles-left"></i></button>
+    </div>
+</aside>
+
+<!-- ADMIN SIDEBAR -->
+<aside class="sidebar" id="sidebar" th:fragment="sidebarAdmin(active)">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <div class="sidebar-head">
+        <img th:src="@{/images/logo-icon.png}" alt="Ecomatrix" style="width:38px; height:38px; object-fit:contain; border-radius:10px; background:rgba(255,255,255,0.08); padding:3px;" />
+        <div class="brand-info">
+            <div class="brand-txt">Ecomatrix</div>
+            <div class="brand-sub">Admin Console</div>
+        </div>
+    </div>
+
+    <div class="side-section-title">Overview</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin/dashboard}" class="side-link" th:classappend="${active == 'dashboard'} ? 'active'">
+            <i class="fa-solid fa-house"></i><span class="side-label">Dashboard</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Directory</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin/farmers}" class="side-link" th:classappend="${active == 'farmers'} ? 'active'">
+            <i class="fa-solid fa-user-tie"></i><span class="side-label">Farmers Directory</span>
+        </a>
+        <a th:href="@{/admin/companies}" class="side-link" th:classappend="${active == 'companies'} ? 'active'">
+            <i class="fa-solid fa-industry"></i><span class="side-label">Companies Directory</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Oversight</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin/products}" class="side-link" th:classappend="${active == 'products'} ? 'active'">
+            <i class="fa-solid fa-boxes-stacked"></i><span class="side-label">Products Management</span>
+        </a>
+        <a th:href="@{/admin/bids}" class="side-link" th:classappend="${active == 'bids'} ? 'active'">
+            <i class="fa-solid fa-gavel"></i><span class="side-label">Bids Oversight</span>
+        </a>
+        <a th:href="@{/admin/requirements}" class="side-link" th:classappend="${active == 'requirements'} ? 'active'">
+            <i class="fa-solid fa-clipboard-list"></i><span class="side-label">Requirements</span>
+        </a>
+        <a th:href="@{/admin/transactions}" class="side-link" th:classappend="${active == 'transactions'} ? 'active'">
+            <i class="fa-solid fa-receipt"></i><span class="side-label">Transactions</span>
+        </a>
+    </nav>
+
+    <div class="side-section-title">Governance</div>
+    <nav class="side-nav">
+        <a th:href="@{/admin/reports}" class="side-link" th:classappend="${active == 'reports'} ? 'active'">
+            <i class="fa-solid fa-chart-line"></i><span class="side-label">Platform Reports</span>
+        </a>
+        <a th:href="@{/admin/settings}" class="side-link" th:classappend="${active == 'settings'} ? 'active'">
+            <i class="fa-solid fa-gear"></i><span class="side-label">Platform Settings</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-foot">
+        <div class="sidebar-user-dock">
+            <div class="avatar avatar-sm" style="background:#5B4636;">A</div>
+            <div class="dock-info">
+                <div class="dock-name">Administrator</div>
+                <div class="dock-role">🛡️ Root Admin</div>
+            </div>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <button type="submit" class="icon-btn" style="width:28px; height:28px; background:none; border:none; color:rgba(255,255,255,0.6);" title="Log out">
+                    <i class="fa-solid fa-right-from-bracket" style="font-size:.85rem;"></i>
+                </button>
+            </form>
+        </div>
+        <button class="sidebar-toggle" id="sidebarToggle" title="Collapse sidebar"><i class="fa-solid fa-angles-left"></i></button>
+    </div>
+</aside>
+
+<!-- REDESIGNED TOPBAR -->
+<header class="topbar" th:fragment="topbar(pageTitle, roleLabel, notifUrl, profileUrl)">
+    <div class="topbar-left">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open Mobile Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="page-title-wrap">
+            <div class="breadcrumbs" th:text="${roleLabel} + ' / ' + ${pageTitle}">Role / Page</div>
+            <h3 th:text="${pageTitle}">Page</h3>
+        </div>
+    </div>
+
+    <!-- Quick Search Pill -->
+    <div class="topbar-search">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" class="input" placeholder="Search marketplace, listings, buyers..." id="globalSearchInput"/>
+        <span class="shortcut-kbd">⌘K</span>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="topbar-right">
+        <!-- Quick Action Button Depending on Role -->
+        <a th:if="${roleLabel == 'Farmer'}" th:href="@{/farmer/upload-product}" class="btn btn-primary btn-sm" style="display:none;" id="desktopQuickAction">
+            <i class="fa-solid fa-plus"></i> List Byproduct
+        </a>
+        <a th:if="${roleLabel == 'Company'}" th:href="@{/company/requirement-board}" class="btn btn-primary btn-sm" style="display:none;" id="desktopQuickAction">
+            <i class="fa-solid fa-plus"></i> Sourcing Demand
+        </a>
+
+        <!-- Dark/Light Theme Toggle -->
+        <button class="icon-btn theme-toggle-btn" id="themeToggleBtn" title="Toggle Light/Dark Theme" type="button">
+            <i class="fa-solid fa-moon"></i>
+        </button>
+
+        <!-- Notification Bell -->
+        <div class="bell-wrap">
+            <a th:href="${notifUrl}" class="icon-btn" aria-label="Notifications">
+                <i class="fa-regular fa-bell"></i>
+                <span class="bell-dot" th:if="${unreadCount != null and unreadCount > 0}"></span>
+            </a>
+        </div>
+
+        <!-- Profile Chip with Dropdown -->
+        <div style="position:relative;">
+            <div class="profile-chip" id="profileBtn">
+                <div class="avatar avatar-sm" th:text="${currentUser != null ? #strings.substring(currentUser.fullName,0,1) : '?'}">?</div>
+                <div>
+                    <div class="p-name" th:text="${currentUser != null ? currentUser.fullName : 'Guest'}">Name</div>
+                    <div class="p-role" th:text="${roleLabel}">Role</div>
+                </div>
+                <i class="fa-solid fa-chevron-down" style="font-size:.65rem; color:var(--ink-400); margin-left:2px;"></i>
+            </div>
+
+            <div class="dropdown-panel" id="profilePanel">
+                <a th:href="${profileUrl}" class="side-link">
+                    <i class="fa-solid fa-user-circle"></i> Profile &amp; Settings
+                </a>
+                <a href="#" class="side-link" id="dropdownThemeToggle">
+                    <i class="fa-solid fa-circle-half-stroke"></i> Toggle Theme
+                </a>
+                <div style="height:1px; background:rgba(27,67,50,0.08); margin:6px 0;"></div>
+                <form th:action="@{/logout}" method="post" style="margin:0;">
+                    <button type="submit" class="side-link" style="width:100%; background:none; border:none; cursor:pointer; text-align:left; color:var(--danger);">
+                        <i class="fa-solid fa-right-from-bracket" style="color:var(--danger);"></i> Log Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- SCRIPTS FRAGMENT -->
+<th:block th:fragment="scripts">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script th:src="@{/js/shell.js}"></script>
+</th:block>
+
+</body>
+</html>

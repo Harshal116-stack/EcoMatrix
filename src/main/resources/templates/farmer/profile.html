@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Farmer Profile & Settings')}"></th:block>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('profile')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Profile','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body" style="max-width:760px;">
+      
+      <!-- Profile Header Card -->
+      <div class="welcome-banner" style="margin-bottom:20px;">
+        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+          <div class="avatar avatar-lg" style="font-size:1.6rem; width:72px; height:72px; background:linear-gradient(135deg, #3F9463, #163C29);" th:text="${farmer.fullName != null ? #strings.substring(farmer.fullName,0,1) : 'F'}">R</div>
+          <div style="flex:1;">
+            <div class="flex items-center gap-2">
+              <h3 style="margin:0;" th:text="${farmer.fullName}">Farmer Name</h3>
+              <span class="badge badge-green" th:if="${farmer.verified}"><i class="fa-solid fa-circle-check"></i> Verified Producer</span>
+            </div>
+            <p class="text-sm" style="margin:4px 0 0;"><i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${farmer.location != null ? farmer.location : 'Maharashtra'}">Nashik, Maharashtra</span></p>
+            <div class="personalized-tags" style="margin-top:6px;">
+              <span class="user-tier-badge tier-badge-platinum"><i class="fa-solid fa-seedling"></i> Zero-Burning Champion</span>
+              <span class="streak-pill"><i class="fa-solid fa-sack-dollar text-warning"></i> Earnings: ₹<span th:text="${#numbers.formatDecimal(farmer.earnings != null ? farmer.earnings : 0.0, 0, 'COMMA', 0, 'POINT')}">0</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Form Card -->
+      <div class="card">
+        <h4><i class="fa-solid fa-user-pen text-leaf"></i> Personal & Farm Details</h4>
+        <p class="text-sm text-muted" style="margin-bottom:18px;">Keep your contact and location details current so nearby biomass buyers can reach you easily.</p>
+        
+        <form th:action="@{/farmer/profile}" method="post">
+          <div class="grid" style="grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="field">
+              <label><i class="fa-solid fa-user"></i> Full Name</label>
+              <input class="input" name="fullName" th:value="${farmer.fullName}" required/>
+            </div>
+            <div class="field">
+              <label><i class="fa-solid fa-phone"></i> Mobile Phone (for Buyer Contact)</label>
+              <input class="input" name="phone" th:value="${farmer.phone}" required/>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="field">
+              <label><i class="fa-solid fa-envelope"></i> Email (Registered Login)</label>
+              <input class="input" th:value="${farmer.email}" disabled style="background:rgba(0,0,0,0.04);"/>
+            </div>
+            <div class="field">
+              <label><i class="fa-solid fa-location-dot"></i> District / Region (Used for Map Radar)</label>
+              <input class="input" name="location" th:value="${farmer.location}" placeholder="e.g. Nashik, Maharashtra"/>
+            </div>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-wheat-awn"></i> Primary Crop Residues Available</label>
+            <input class="input" name="preferredBiomass" th:value="${farmer.preferredBiomass}" placeholder="e.g. Rice Husk, Sugarcane Bagasse, Wheat Straw"/>
+            <span class="hint">Helps companies filter and find your farm on the Sourcing Map.</span>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-comment-dots"></i> Farm Summary / Bio</label>
+            <textarea class="input" rows="2" name="bio" th:text="${farmer.bio}" placeholder="Short note about your farm, acreage, seasonal harvest schedule, and biomass storage."></textarea>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-map-pin"></i> Pickup / Farm Address</label>
+            <textarea class="input" rows="2" name="address" th:text="${farmer.address}" placeholder="Full physical address for transport trucks and pickup."></textarea>
+          </div>
+
+          <div class="flex justify-between items-center" style="margin-top:20px;">
+            <button type="submit" class="btn btn-primary">Save Profile Changes <i class="fa-solid fa-check"></i></button>
+            <a th:href="@{/farmer/map}" class="btn btn-outline btn-sm"><i class="fa-solid fa-map"></i> View My Location on Map</a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Bids Oversight')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('bids')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Bids Oversight','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body">
+      
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" style="color:var(--earth-700);"><i class="fa-solid fa-gavel"></i> Mediation</span>
+          <h2 style="margin:2px 0;">Platform Bids &amp; Negotiations Oversight</h2>
+          <p class="text-sm text-muted" style="margin:0;">Inspect every commercial bid submitted across the exchange. Intervene or cancel in case of dispute.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Listing Commodity</th>
+                <th>Farmer Supplier</th>
+                <th>Corporate Buyer</th>
+                <th>Offer Rate</th>
+                <th>Total Value</th>
+                <th>Submission Time</th>
+                <th>Status</th>
+                <th style="text-align:right;">Moderation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${bids}">
+                <td>
+                  <strong style="color:var(--forest-900);" th:text="${b.product.name}">Product</strong>
+                  <div class="text-xs text-muted" th:text="${b.product.category}">Category</div>
+                </td>
+                <td>
+                  <span th:text="${b.product.farmer.fullName}">Farmer</span>
+                </td>
+                <td>
+                  <strong th:text="${b.company.fullName}">Company</strong>
+                </td>
+                <td>
+                  <strong style="color:var(--forest-800); font-family:var(--font-display);" th:text="'₹' + ${b.pricePerUnit} + '/kg'">₹0/kg</strong>
+                </td>
+                <td>
+                  <span th:text="'₹' + ${#numbers.formatDecimal(b.amount, 0, 'COMMA', 0, 'POINT')}">₹0</span>
+                </td>
+                <td class="text-xs text-muted" th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</td>
+                <td>
+                  <span class="badge" th:classappend="${b.status.name() == 'ACCEPTED'} ? 'badge-green' : (${b.status.name() == 'REJECTED'} ? 'badge-red' : 'badge-amber')" th:text="${b.status}">PENDING</span>
+                </td>
+                <td style="text-align:right;">
+                  <form th:if="${b.status.name() == 'PENDING'}" th:action="@{'/admin/bids/' + ${b.id} + '/cancel'}" method="post" style="margin:0; display:inline-block;" onsubmit="return confirm('Cancel this pending bid on behalf of platform?');">
+                    <button type="submit" class="btn btn-sm btn-danger">Cancel Bid</button>
+                  </form>
+                  <span class="text-xs text-muted" th:if="${b.status.name() != 'PENDING'}">Finalized</span>
+                </td>
+              </tr>
+              <tr th:if="${bids.isEmpty()}">
+                <td colspan="8" class="text-center text-muted" style="padding:32px;">No bids recorded on the platform.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Company Directory')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('companies')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Company Directory','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body">
+      
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" style="color:var(--earth-700);"><i class="fa-solid fa-industry"></i> Enterprise Directory</span>
+          <h2 style="margin:2px 0;">Corporate Buyers Management</h2>
+          <p class="text-sm text-muted" style="margin:0;">Inspect corporate profiles, Green Credit scores, and toggle marketplace verification.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Company / Enterprise</th>
+                <th>Industry Sector</th>
+                <th>Location</th>
+                <th>Green Score</th>
+                <th>CO₂ Avoided</th>
+                <th>Verification</th>
+                <th style="text-align:right;">Access Control</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${companies}">
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar avatar-sm" style="background:#1E7A6F;" th:text="${#strings.substring(c.fullName,0,1)}">C</div>
+                    <div>
+                      <strong style="color:var(--forest-900);" th:text="${c.fullName}">Company Name</strong>
+                      <div class="text-xs text-muted" th:text="${c.email}">email</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-blue" th:text="${c.industryType != null ? c.industryType : 'Industrial'}">Biofuel</span></td>
+                <td>
+                  <i class="fa-solid fa-location-dot text-danger" style="font-size:.8rem;"></i>
+                  <span th:text="${c.location != null ? c.location : '-'}">Location</span>
+                </td>
+                <td>
+                  <strong style="color:var(--forest-800); font-family:var(--font-display); font-size:1.1rem;" th:text="${c.greenScore != null ? c.greenScore : 0}">0</strong>
+                </td>
+                <td>
+                  <span class="badge badge-green" th:text="${#numbers.formatDecimal(c.carbonSaved != null ? c.carbonSaved : 0.0, 1, 2)} + ' t'">0 t</span>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${c.verified} ? 'badge-green' : 'badge-amber'" th:text="${c.verified} ? 'Verified' : 'Pending Review'">Verified</span>
+                </td>
+                <td style="text-align:right;">
+                  <form th:action="@{'/admin/companies/' + ${c.id} + '/toggle-verify'}" method="post" style="margin:0; display:inline-block;">
+                    <button type="submit" class="btn btn-sm" th:classappend="${c.verified} ? 'btn-outline' : 'btn-primary'">
+                      <i class="fa-solid" th:classappend="${c.verified} ? 'fa-ban text-danger' : 'fa-check'"></i>
+                      <span th:text="${c.verified} ? 'Suspend' : 'Verify'">Verify</span>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${companies.isEmpty()}">
+                <td colspan="7" class="text-center text-muted" style="padding:32px;">No companies registered yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

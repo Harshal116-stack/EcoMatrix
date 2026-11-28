@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Create Account')}"></th:block>
+  <style>
+    .auth-page{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+      position:relative;
+    }
+    .auth-box{
+      width:100%;
+      max-width:500px;
+      background:rgba(255,255,255,0.85);
+      backdrop-filter:blur(24px);
+      border:1px solid rgba(255,255,255,0.9);
+      border-radius:var(--r-xl);
+      padding:36px;
+      box-shadow:var(--glass-shadow-lg);
+    }
+    .role-grid{
+      display:grid;
+      grid-template-columns:repeat(3, 1fr);
+      gap:10px;
+      margin-bottom:20px;
+    }
+    .role-card{
+      border:1.5px solid rgba(27,67,50,0.12);
+      border-radius:var(--r-md);
+      padding:14px 8px;
+      text-align:center;
+      cursor:pointer;
+      background:rgba(255,255,255,0.6);
+      transition:all var(--dur-fast);
+    }
+    .role-card:hover{ border-color:var(--leaf-500); background:#fff; transform:translateY(-2px); }
+    .role-card input{ display:none; }
+    .role-card.active{
+      border-color:var(--leaf-500);
+      background:#E5F6EC;
+      box-shadow:0 4px 14px rgba(47,122,82,0.15);
+    }
+    .role-card i{ font-size:1.4rem; color:var(--ink-500); margin-bottom:6px; display:block; }
+    .role-card.active i{ color:var(--leaf-600); }
+    .role-card .role-title{ font-size:.78rem; font-weight:700; color:var(--forest-900); display:block; }
+    .field-error{ color:var(--danger); font-size:.76rem; margin-top:2px; font-weight:600; }
+  </style>
+</head>
+<body>
+
+<div class="auth-page">
+  <div style="position:absolute; top:24px; left:24px;">
+    <a th:href="@{/}" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+  </div>
+
+  <div class="auth-box">
+    <div style="text-align:center; margin-bottom:24px;">
+      <a th:href="@{/}" style="display:inline-block; text-decoration:none; margin-bottom:8px;">
+        <img th:src="@{/images/logo.png}" alt="Ecomatrix" style="height:64px; width:auto; display:block; margin:0 auto;" />
+      </a>
+      <h2 style="margin:0 0 4px;">Join The Exchange</h2>
+      <p class="text-sm text-muted" style="margin:0;">Select your account type to configure your workspace.</p>
+    </div>
+
+    <form th:action="@{/register}" th:object="${registerForm}" method="post">
+      <!-- Role Picker Cards -->
+      <label style="font-size:.82rem; font-weight:700; color:var(--forest-850); margin-bottom:8px; display:block;">Select Account Role</label>
+      <div class="role-grid" id="roleGrid">
+        <label class="role-card" th:classappend="${registerForm.role == 'FARMER' or registerForm.role == null} ? 'active'">
+          <input type="radio" th:field="*{role}" value="FARMER"/>
+          <i class="fa-solid fa-seedling"></i>
+          <span class="role-title">Farmer / Producer</span>
+        </label>
+        <label class="role-card" th:classappend="${registerForm.role == 'COMPANY'} ? 'active'">
+          <input type="radio" th:field="*{role}" value="COMPANY"/>
+          <i class="fa-solid fa-industry"></i>
+          <span class="role-title">Buyer / Enterprise</span>
+        </label>
+        <label class="role-card" th:classappend="${registerForm.role == 'ADMIN'} ? 'active'">
+          <input type="radio" th:field="*{role}" value="ADMIN"/>
+          <i class="fa-solid fa-shield-halved"></i>
+          <span class="role-title">Platform Admin</span>
+        </label>
+      </div>
+      <p class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></p>
+
+      <div class="field">
+        <label><i class="fa-solid fa-user"></i> Full Name or Organization Name</label>
+        <input class="input" type="text" th:field="*{fullName}" placeholder="e.g. Ramesh Patil or GreenFuel Industries" required/>
+        <p class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></p>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="field">
+          <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+          <input class="input" type="email" th:field="*{email}" placeholder="you@domain.com" required/>
+          <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+        </div>
+        <div class="field">
+          <label><i class="fa-solid fa-phone"></i> Mobile Phone</label>
+          <input class="input" type="text" th:field="*{phone}" placeholder="+91 98200 00000" required/>
+          <p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><i class="fa-solid fa-lock"></i> Security Password</label>
+        <input class="input" type="password" th:field="*{password}" placeholder="At least 6 characters" required/>
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:10px;">
+        Create Account <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </form>
+
+    <p class="text-xs" style="text-align:center; margin-top:20px; color:var(--ink-500);">
+      Already have an account? <a th:href="@{/login}" style="color:var(--leaf-600); font-weight:700;">Sign in here &rarr;</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.role-card input').forEach(function(radio){
+    radio.addEventListener('change', function(){
+      document.querySelectorAll('.role-card').forEach(function(el){ el.classList.remove('active'); });
+      radio.closest('.role-card').classList.add('active');
+    });
+  });
+</script>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

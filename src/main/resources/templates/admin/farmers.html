@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Farmer Directory')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('farmers')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Farmer Directory','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body">
+      
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" style="color:var(--earth-700);"><i class="fa-solid fa-user-tie"></i> Directory</span>
+          <h2 style="margin:2px 0;">Registered Farmers Management</h2>
+          <p class="text-sm text-muted" style="margin:0;">Inspect farmer profiles, verify identity credentials, and toggle platform access.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Farmer Name</th>
+                <th>Contact Phone</th>
+                <th>Farm Location</th>
+                <th>Total Earnings</th>
+                <th>Verification Status</th>
+                <th style="text-align:right;">Access Control</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="f : ${farmers}">
+                <td>
+                  <div class="flex items-center gap-2">
+                    <div class="avatar avatar-sm" style="background:#3F9463;" th:text="${#strings.substring(f.fullName,0,1)}">F</div>
+                    <div>
+                      <strong style="color:var(--forest-900);" th:text="${f.fullName}">Farmer Name</strong>
+                      <div class="text-xs text-muted" th:text="${f.email}">email</div>
+                    </div>
+                  </div>
+                </td>
+                <td th:text="${f.phone != null ? f.phone : 'Not provided'}">+91</td>
+                <td>
+                  <i class="fa-solid fa-location-dot text-danger" style="font-size:.8rem;"></i>
+                  <span th:text="${f.location != null ? f.location : '-'}">Location</span>
+                </td>
+                <td>
+                  <strong style="color:var(--forest-800); font-family:var(--font-display);" th:text="'₹' + ${#numbers.formatDecimal(f.earnings != null ? f.earnings : 0.0, 0, 'COMMA', 0, 'POINT')}">₹0</strong>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${f.verified} ? 'badge-green' : 'badge-amber'" th:text="${f.verified} ? 'Verified' : 'Pending Review'">Verified</span>
+                </td>
+                <td style="text-align:right;">
+                  <form th:action="@{'/admin/farmers/' + ${f.id} + '/toggle-verify'}" method="post" style="margin:0; display:inline-block;">
+                    <button type="submit" class="btn btn-sm" th:classappend="${f.verified} ? 'btn-outline' : 'btn-primary'">
+                      <i class="fa-solid" th:classappend="${f.verified} ? 'fa-ban text-danger' : 'fa-check'"></i>
+                      <span th:text="${f.verified} ? 'Suspend' : 'Verify'">Verify</span>
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${farmers.isEmpty()}">
+                <td colspan="6" class="text-center text-muted" style="padding:32px;">No farmers registered yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

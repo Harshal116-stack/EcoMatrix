@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Requirement Board Oversight')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('requirements')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Requirement Board Oversight','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body">
+      
+      <!-- Page Header -->
+      <div class="welcome-banner" style="margin-bottom:24px;">
+        <div>
+          <span class="eyebrow" style="color:var(--leaf-600);"><i class="fa-solid fa-clipboard-list"></i> Enterprise Procurement Feed</span>
+          <h2 style="margin:4px 0;">Corporate Sourcing Demand</h2>
+          <p class="text-sm text-muted" style="margin:0; max-width:620px;">
+            Review active agricultural byproduct requests published by verified industrial buyers, biofuel manufacturers, and sustainable packaging firms.
+          </p>
+          <div class="personalized-tags">
+            <span class="user-tier-badge tier-badge-platinum"><i class="fa-solid fa-bullhorn"></i> Active Requests: <strong th:text="${requirements.size()}">0</strong></span>
+            <span class="streak-pill"><i class="fa-solid fa-shield-halved text-success"></i> Monitored Escrow Feed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Requirements Grid -->
+      <div class="grid" style="grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:20px;">
+        <div class="card card-tight" th:each="r : ${requirements}" style="display:flex; flex-direction:column; justify-content:space-between; border:1px solid rgba(27,67,50,0.12);">
+          <div>
+            <div class="flex justify-between items-center" style="margin-bottom:12px;">
+              <span class="badge badge-earth" style="font-size:.78rem; font-weight:700;">
+                <i class="fa-solid fa-seedling"></i> <span th:text="${r.product}">Product</span>
+              </span>
+              <span class="text-xs text-muted" style="font-weight:600;">
+                <i class="fa-regular fa-calendar"></i> <span th:text="${r.deliveryDate != null ? r.deliveryDate : 'Immediate'}">Immediate</span>
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2" style="margin-bottom:8px;">
+              <div class="avatar avatar-sm" style="background:var(--forest-100); color:var(--forest-800);"><i class="fa-solid fa-building"></i></div>
+              <h4 style="margin:0; font-size:.95rem;" th:text="${r.company.fullName}">Company Name</h4>
+            </div>
+
+            <p class="text-sm text-muted" style="margin-bottom:14px; min-height:42px; line-height:1.4;" th:text="${r.notes != null and !r.notes.isEmpty() ? r.notes : 'Standard industry specification requirements.'}">Notes</p>
+
+            <div style="background:var(--sand-50); border:1px solid rgba(27,67,50,0.06); border-radius:12px; padding:12px; margin-bottom:16px;">
+              <div class="grid" style="grid-template-columns:1fr 1fr; gap:10px; font-size:.82rem;">
+                <div>
+                  <span class="text-muted" style="font-size:.75rem; display:block;">Target Volume:</span>
+                  <strong style="color:var(--forest-900);" th:text="${r.quantity}">-</strong>
+                </div>
+                <div>
+                  <span class="text-muted" style="font-size:.75rem; display:block;">Target Budget:</span>
+                  <strong style="color:var(--leaf-700);" th:text="${r.budget}">-</strong>
+                </div>
+                <div style="grid-column:1/-1;">
+                  <span class="text-muted" style="font-size:.75rem; display:block;">Delivery Location:</span>
+                  <span style="font-weight:600; color:var(--ink-800);"><i class="fa-solid fa-location-dot text-danger" style="font-size:.75rem;"></i> <span th:text="${r.location}">-</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form th:action="@{/admin/requirements/{id}/delete(id=${r.id})}" method="post" onsubmit="return confirm('Are you sure you want to moderate and remove this requirement?');" style="margin:0;">
+            <button type="submit" class="btn btn-sm btn-danger btn-block" style="border-radius:10px;">
+              <i class="fa-solid fa-trash-can"></i> Remove Posting
+            </button>
+          </form>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state card" th:if="${requirements.isEmpty()}" style="grid-column:1/-1; padding:60px 20px;">
+          <div class="icon-wrap" style="width:64px; height:64px; font-size:1.8rem; background:var(--sand-200); color:var(--forest-700);"><i class="fa-solid fa-clipboard-list"></i></div>
+          <h3 style="margin:12px 0 6px;">No Corporate Sourcing Requests</h3>
+          <p class="text-sm text-muted">No buyers have published byproduct demand postings at this time.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

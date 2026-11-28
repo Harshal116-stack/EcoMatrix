@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Sign In')}"></th:block>
+  <style>
+    .auth-page{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+      position:relative;
+    }
+    .auth-box{
+      width:100%;
+      max-width:440px;
+      background:rgba(255,255,255,0.85);
+      backdrop-filter:blur(24px);
+      border:1px solid rgba(255,255,255,0.9);
+      border-radius:var(--r-xl);
+      padding:40px;
+      box-shadow:var(--glass-shadow-lg);
+    }
+    .auth-header{ text-align:center; margin-bottom:28px; }
+  </style>
+</head>
+<body>
+
+<div class="auth-page">
+  <div style="position:absolute; top:24px; left:24px;">
+    <a th:href="@{/}" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+  </div>
+
+  <div class="auth-box">
+    <div class="auth-header">
+      <a th:href="@{/}" style="display:inline-block; text-decoration:none; margin-bottom:8px;">
+        <img th:src="@{/images/logo.png}" alt="Ecomatrix" style="height:64px; width:auto; display:block; margin:0 auto;" />
+      </a>
+      <h2 style="margin:0 0 6px;">Sign In to Portal</h2>
+      <p class="text-sm text-muted" style="margin:0;">One login for Farmers, Companies, and Administrators.</p>
+    </div>
+
+    <!-- Feedback alerts -->
+    <div class="card card-tight" style="background:#E1F4E7; border-color:#A3E4D7; margin-bottom:18px;" th:if="${param.registered != null}">
+      <p class="text-xs" style="margin:0; color:var(--leaf-600); font-weight:700;"><i class="fa-solid fa-circle-check"></i> Registration successful! You can now sign in.</p>
+    </div>
+    <div class="card card-tight" style="background:#FDEDEC; border-color:#F5B7B1; margin-bottom:18px;" th:if="${param.error != null}">
+      <p class="text-xs" style="margin:0; color:var(--danger); font-weight:700;"><i class="fa-solid fa-circle-exclamation"></i> Invalid email or password. Please verify.</p>
+    </div>
+    <div class="card card-tight" style="background:#EBF5FB; border-color:#AED6F1; margin-bottom:18px;" th:if="${param.logout != null}">
+      <p class="text-xs" style="margin:0; color:var(--info); font-weight:700;"><i class="fa-solid fa-right-from-bracket"></i> You have logged out safely.</p>
+    </div>
+
+    <form th:action="@{/login}" method="post">
+      <div class="field">
+        <label><i class="fa-solid fa-envelope"></i> Email Address</label>
+        <div class="input-icon-wrap">
+          <i class="fa-solid fa-at"></i>
+          <input class="input" type="email" name="username" required placeholder="you@example.com" autofocus/>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><i class="fa-solid fa-lock"></i> Password</label>
+        <div class="input-icon-wrap">
+          <i class="fa-solid fa-key"></i>
+          <input class="input" type="password" name="password" required placeholder="••••••••"/>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:12px;">
+        Sign In <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </form>
+
+    <p class="text-xs" style="text-align:center; margin-top:24px; color:var(--ink-500);">
+      Don't have an account yet? <a th:href="@{/register}" style="color:var(--leaf-600); font-weight:700;">Create Free Account &rarr;</a>
+    </p>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

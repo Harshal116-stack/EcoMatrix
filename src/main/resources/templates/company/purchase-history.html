@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Purchase History')}"></th:block>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('purchases')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Purchase History','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Page Header -->
+      <div class="page-head">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-bag-shopping"></i> ESG Procurement</span>
+          <h2 style="margin:2px 0;">Completed Purchases &amp; Contracts</h2>
+          <p class="text-sm text-muted" style="margin:0;">Audit-ready documentation of all executed biomass purchases and attributed Green Credits.</p>
+        </div>
+        <a th:href="@{/company/reports}" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-contract"></i> Full ESG Audit Report</a>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Procured Biomass</th>
+                <th>Farmer Supplier</th>
+                <th>Settlement Value</th>
+                <th>Avoided CO₂e</th>
+                <th>Purchase Date</th>
+                <th>Settlement Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p : ${purchases}">
+                <td>
+                  <strong style="color:var(--forest-900);" th:text="${p.product.name}">Product</strong>
+                  <div class="text-xs text-muted" th:text="${p.product.category}">Category</div>
+                </td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="avatar avatar-sm" style="width:28px; height:28px; font-size:.7rem; background:#3F9463;">F</span>
+                    <div>
+                      <strong th:text="${p.farmer.fullName}">Farmer Name</strong>
+                      <div class="text-xs text-muted"><i class="fa-solid fa-location-dot"></i> <span th:text="${p.farmer.location}">Location</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <strong style="font-family:var(--font-display); font-size:1.15rem; color:var(--forest-800);" th:text="'₹' + ${#numbers.formatDecimal(p.finalPrice, 0, 'COMMA', 0, 'POINT')}">₹0</strong>
+                </td>
+                <td>
+                  <span class="badge badge-green" th:text="${#numbers.formatDecimal(p.carbonSaved, 0, 'COMMA', 0, 'POINT')} + ' kg CO₂e'">0 kg</span>
+                </td>
+                <td class="text-xs text-muted" th:text="${#temporals.format(p.purchaseDate, 'dd MMMM yyyy')}">Date</td>
+                <td>
+                  <span class="badge" th:classappend="${p.paymentStatus.name() == 'PAID'} ? 'badge-green' : 'badge-amber'" th:text="${p.paymentStatus}">PAID</span>
+                </td>
+              </tr>
+              <tr th:if="${purchases.isEmpty()}">
+                <td colspan="6" class="text-center" style="padding:40px 20px; color:var(--ink-500);">
+                  <i class="fa-solid fa-bag-shopping" style="font-size:2rem; color:var(--ink-300); margin-bottom:8px; display:block;"></i>
+                  <strong>No completed purchase orders yet.</strong>
+                  <p class="text-xs text-muted" style="margin:4px 0 0;">Browse the marketplace and submit bids on agricultural residues to start procuring sustainably.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

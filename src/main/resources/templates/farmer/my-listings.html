@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('My Listings')}"></th:block>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('listings')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('My Listings','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Page Header -->
+      <div class="page-head">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-boxes-stacked"></i> Inventory</span>
+          <h2 style="margin:2px 0;">My Listed Byproducts</h2>
+          <p class="text-sm text-muted" style="margin:0;">Manage and track active and historical listings on the exchange.</p>
+        </div>
+        <div class="flex gap-2">
+          <a th:href="@{/farmer/map}" class="btn btn-outline btn-sm"><i class="fa-solid fa-map"></i> View on Map</a>
+          <a th:href="@{/farmer/upload-product}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> List Byproduct</a>
+        </div>
+      </div>
+
+      <!-- Listings Grid -->
+      <div class="grid" style="grid-template-columns:repeat(3, 1fr); gap:20px;">
+        <div class="product-card card-tight" th:each="p : ${products}">
+          <a th:href="@{'/farmer/product/' + ${p.id}}" style="text-decoration:none; color:inherit; display:block;">
+            <div class="product-thumb" th:style="${p.imagePath == null} ? 'background:linear-gradient(135deg,#8FBF6F,#3F9463);' : ''">
+              <img th:if="${p.imagePath != null}" th:src="@{${p.imagePath}}" alt=""/>
+              <i th:unless="${p.imagePath != null}" class="fa-solid fa-seedling thumb-icon"></i>
+              <span class="badge cat-badge" style="background:rgba(0,0,0,0.6); color:#fff;" th:text="${p.category}">Category</span>
+              <span class="badge carbon-badge badge-green" th:text="${p.carbonSaved} + ' kg CO₂e'">0 kg</span>
+            </div>
+
+            <div class="flex justify-between items-center" style="margin-top:10px;">
+              <h4 style="margin:0;" th:text="${p.name}">Product Name</h4>
+              <span class="badge" th:classappend="${p.status.name() == 'ACTIVE'} ? 'badge-green' : 'badge-neutral'" th:text="${p.status}">ACTIVE</span>
+            </div>
+
+            <div class="product-meta" style="margin-top:6px;">
+              <span><i class="fa-solid fa-weight-hanging text-leaf"></i> <strong th:text="${p.quantity}">0</strong> kg</span>
+              <span><i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${p.location}">Location</span></span>
+            </div>
+
+            <div class="flex justify-between items-center" style="margin-top:12px; border-top:1px solid rgba(27,67,50,0.08); padding-top:10px;">
+              <div class="product-price">₹<span th:text="${p.price}">0</span><small> /kg</small></div>
+              <span class="btn btn-outline btn-sm" style="font-size:.76rem;">View Details &rarr;</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="empty-state" th:if="${products.isEmpty()}" style="grid-column:1/-1;">
+          <div class="icon-wrap" style="width:72px; height:72px; border-radius:50%; background:var(--role-accent-soft); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:1.8rem; color:var(--leaf-600);">
+            <i class="fa-solid fa-box-open"></i>
+          </div>
+          <h4>No listings created yet</h4>
+          <p class="text-sm text-muted">Upload your farm residues today to begin receiving corporate offers.</p>
+          <a th:href="@{/farmer/upload-product}" class="btn btn-primary btn-sm" style="margin-top:12px;"><i class="fa-solid fa-plus"></i> Upload First Byproduct</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

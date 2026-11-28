@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Contact & Support')}"></th:block>
+</head>
+<body>
+
+<div class="container">
+  <!-- Public Site Nav -->
+  <header class="site-nav">
+    <div class="bar">
+      <a th:href="@{/}" class="brand">
+        <img th:src="@{/images/logo.png}" alt="Ecomatrix" class="brand-logo-img" />
+        <span>Ecomatrix</span>
+      </a>
+      <nav>
+        <ul>
+          <li><a th:href="@{/}">Home</a></li>
+          <li><a th:href="@{/about}">Framework</a></li>
+          <li><a th:href="@{/contact}" class="active">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <a th:href="@{/login}" class="btn btn-ghost btn-sm"><i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In</a>
+        <a th:href="@{/register}" class="btn btn-primary btn-sm">Get Started <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="container" style="padding-top:20px; padding-bottom:60px;">
+  <div style="text-align:center; max-width:640px; margin:0 auto 40px;">
+    <span class="eyebrow" style="color:var(--leaf-600);"><i class="fa-solid fa-headset"></i> Support &amp; Partnerships</span>
+    <h1 style="margin:8px 0 12px; font-size:2.4rem;">Get in Touch With Our Team</h1>
+    <p class="text-muted" style="font-size:1.05rem; margin:0;">
+      Whether you are an agricultural cooperative leader, bio-energy manufacturer, or policymaker, our field specialists and carbon analysts are ready to help.
+    </p>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1.2fr; gap:36px; margin-bottom:48px;">
+    <!-- Contact Info Cards -->
+    <div class="flex flex-col gap-3">
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.12); display:flex; align-items:flex-start; gap:16px;">
+        <div class="avatar avatar-md" style="background:var(--forest-100); color:var(--forest-800); border-radius:12px; font-size:1.2rem;">
+          <i class="fa-solid fa-phone"></i>
+        </div>
+        <div>
+          <h4 style="margin:0 0 4px;">Farmer &amp; Corporate Helpline</h4>
+          <p class="text-sm text-muted" style="margin:0 0 6px;">Monday to Saturday, 8:00 AM – 7:00 PM IST</p>
+          <a href="tel:+912240001234" style="color:var(--forest-900); font-weight:700; font-size:.95rem;">+91 22 4000 1234</a>
+        </div>
+      </div>
+
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.12); display:flex; align-items:flex-start; gap:16px;">
+        <div class="avatar avatar-md" style="background:var(--forest-100); color:var(--forest-800); border-radius:12px; font-size:1.2rem;">
+          <i class="fa-solid fa-envelope"></i>
+        </div>
+        <div>
+          <h4 style="margin:0 0 4px;">Email Support</h4>
+          <p class="text-sm text-muted" style="margin:0 0 6px;">Inquiries, certifications, and compliance</p>
+          <a href="mailto:support@ecomatrix.demo" style="color:var(--forest-900); font-weight:700; font-size:.95rem;">support@ecomatrix.demo</a>
+        </div>
+      </div>
+
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.12); display:flex; align-items:flex-start; gap:16px;">
+        <div class="avatar avatar-md" style="background:var(--forest-100); color:var(--forest-800); border-radius:12px; font-size:1.2rem;">
+          <i class="fa-solid fa-location-dot"></i>
+        </div>
+        <div>
+          <h4 style="margin:0 0 4px;">Regional Operations Hub</h4>
+          <p class="text-sm text-muted" style="margin:0;">
+            Ecomatrix Agri-Tech Cluster<br>
+            Kalyan - Nashik Agricultural Corridor, Maharashtra 421301
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Contact Form -->
+    <div class="card" style="border:1px solid rgba(27,67,50,0.12); padding:32px;">
+      <h3 style="margin:0 0 8px; font-size:1.2rem;">Send Us a Message</h3>
+      <p class="text-sm text-muted" style="margin-bottom:20px;">We typically respond to platform and verification inquiries within 2 hours.</p>
+
+      <form onsubmit="event.preventDefault(); alert('Thank you! Your message has been received. Our team will contact you shortly.'); this.reset();">
+        <div class="grid" style="grid-template-columns:1fr 1fr; gap:14px;">
+          <div class="field">
+            <label>Your Full Name</label>
+            <input type="text" class="input" placeholder="e.g. Ramesh Patil" required />
+          </div>
+          <div class="field">
+            <label>Contact Phone / WhatsApp</label>
+            <input type="tel" class="input" placeholder="+91 98000 00000" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" class="input" placeholder="name@domain.com" required />
+        </div>
+
+        <div class="field">
+          <label>Inquiry Type</label>
+          <select class="input">
+            <option>Farmer Registration &amp; Residue Selling</option>
+            <option>Enterprise Biomass Procurement</option>
+            <option>Green Credit Audit &amp; Transfer</option>
+            <option>Government / NGO Partnership</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Message</label>
+          <textarea class="input" rows="4" placeholder="Tell us about your residue volume, sourcing requirements, or location..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="padding:12px;">
+          <i class="fa-solid fa-paper-plane"></i> Submit Inquiry
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Frequently Asked Questions -->
+  <section>
+    <div style="text-align:center; max-width:540px; margin:0 auto 28px;">
+      <span class="eyebrow">Assistance &amp; Clarity</span>
+      <h2 style="margin:6px 0;">Frequently Asked Questions</h2>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr; gap:20px;">
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.1);">
+        <strong style="color:var(--forest-900); display:block; margin-bottom:6px;"><i class="fa-solid fa-circle-question text-leaf"></i> How is farmer payment protected?</strong>
+        <p class="text-sm text-muted" style="margin:0; line-height:1.5;">
+          All enterprise bids are backed by platform escrow. When a farmer accepts an offer, the funds are locked and disbursed immediately upon physical dispatch verification.
+        </p>
+      </div>
+
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.1);">
+        <strong style="color:var(--forest-900); display:block; margin-bottom:6px;"><i class="fa-solid fa-circle-question text-leaf"></i> How are Green Credits audited?</strong>
+        <p class="text-sm text-muted" style="margin:0; line-height:1.5;">
+          Each listing records GPS tags, weight receipts, and byproduct moisture. Calculations strictly follow MoEFCC avoided combustion methodologies to produce certified ESG credits.
+        </p>
+      </div>
+
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.1);">
+        <strong style="color:var(--forest-900); display:block; margin-bottom:6px;"><i class="fa-solid fa-circle-question text-leaf"></i> Can smallholders with less than 2 acres join?</strong>
+        <p class="text-sm text-muted" style="margin:0; line-height:1.5;">
+          Yes. Smallholders can list lots starting from 100 kg or bundle with neighbor cooperatives directly through the platform.
+        </p>
+      </div>
+
+      <div class="card card-tight" style="border:1px solid rgba(27,67,50,0.1);">
+        <strong style="color:var(--forest-900); display:block; margin-bottom:6px;"><i class="fa-solid fa-circle-question text-leaf"></i> What logistics support is available?</strong>
+        <p class="text-sm text-muted" style="margin:0; line-height:1.5;">
+          Buyers can view farm coordinates directly on our interactive radar map and initiate turn-by-turn routing for truck fleet dispatch with 1 click.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" style="background:var(--forest-900); border-radius:32px 32px 0 0; padding:40px 0; text-align:center; color:rgba(255,255,255,.6); font-size:.82rem;">
+  <div class="container">
+    <div class="flex justify-center items-center gap-2" style="margin-bottom:10px;">
+      <img th:src="@{/images/logo.png}" alt="Ecomatrix" style="height:28px; width:auto; filter:brightness(0) invert(1);" />
+      <strong style="color:#fff; font-size:1.05rem;">Ecomatrix</strong>
+    </div>
+    <p style="margin:0 0 12px;">India's Agricultural Biomass &amp; Certified Carbon Exchange</p>
+    <div>© 2026 Ecomatrix &nbsp;·&nbsp; Compliant with MoEFCC Green Credit Guidelines &nbsp;·&nbsp; Zero Stubble Burning Mission</div>
+  </div>
+</footer>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

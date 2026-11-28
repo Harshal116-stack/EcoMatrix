@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Company Profile & Settings')}"></th:block>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('profile')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Profile','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body" style="max-width:760px;">
+      
+      <!-- Profile Header Card -->
+      <div class="welcome-banner" style="margin-bottom:20px;">
+        <div style="display:flex; gap:20px; align-items:center; flex-wrap:wrap;">
+          <div class="avatar avatar-lg" style="font-size:1.6rem; width:72px; height:72px; background:linear-gradient(135deg, #1E7A6F, #0A2218);" th:text="${company.fullName != null ? #strings.substring(company.fullName,0,1) : 'C'}">C</div>
+          <div style="flex:1;">
+            <div class="flex items-center gap-2">
+              <h3 style="margin:0;" th:text="${company.fullName}">Company Name</h3>
+              <span class="badge badge-green" th:if="${company.verified}"><i class="fa-solid fa-circle-check"></i> Verified Enterprise</span>
+            </div>
+            <p class="text-sm" style="margin:4px 0 0;"><i class="fa-solid fa-industry text-leaf"></i> <span th:text="${company.industryType != null ? company.industryType : 'Biomass Processing'}">Industry</span> &bull; <i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${company.location != null ? company.location : 'Maharashtra'}">Location</span></p>
+            <div class="personalized-tags" style="margin-top:6px;">
+              <span class="user-tier-badge" 
+                    th:classappend="${company.greenScore >= 1000 ? 'tier-badge-platinum' : (company.greenScore >= 500 ? 'tier-badge-gold' : (company.greenScore >= 250 ? 'tier-badge-silver' : 'tier-badge-bronze'))}">
+                <i class="fa-solid" th:classappend="${company.greenScore >= 1000 ? 'fa-gem' : (company.greenScore >= 500 ? 'fa-crown' : (company.greenScore >= 250 ? 'fa-award' : 'fa-seedling'))}"></i>
+                <span th:text="${company.greenScore >= 1000 ? 'Platinum Tier' : (company.greenScore >= 500 ? 'Gold Tier' : (company.greenScore >= 250 ? 'Silver Tier' : 'Bronze Tier'))}">Tier</span>
+              </span>
+              <span class="streak-pill"><i class="fa-solid fa-leaf text-success"></i> Score: <strong th:text="${company.greenScore}">0</strong></span>
+              <span class="streak-pill"><i class="fa-solid fa-cloud text-info"></i> Avoided: <strong th:text="${#numbers.formatDecimal(company.carbonSaved != null ? company.carbonSaved : 0.0, 1, 2)} + ' t'">0.00 t</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit Form Card -->
+      <div class="card">
+        <h4><i class="fa-solid fa-building-circle-check text-leaf"></i> Enterprise & Procurement Profile</h4>
+        <p class="text-sm text-muted" style="margin-bottom:18px;">Update your facility details so local farmers can locate and reach your procurement department.</p>
+        
+        <form th:action="@{/company/profile}" method="post">
+          <div class="grid" style="grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="field">
+              <label><i class="fa-solid fa-building"></i> Company / Organization Name</label>
+              <input class="input" name="fullName" th:value="${company.fullName}" required/>
+            </div>
+            <div class="field">
+              <label><i class="fa-solid fa-industry"></i> Industry Sector</label>
+              <select class="input" name="industryType">
+                <option th:selected="${company.industryType == 'Biofuel'}">Biofuel</option>
+                <option th:selected="${company.industryType == 'Packaging'}">Packaging</option>
+                <option th:selected="${company.industryType == 'Power & Thermal'}">Power & Thermal</option>
+                <option th:selected="${company.industryType == 'Textile'}">Textile</option>
+                <option th:selected="${company.industryType == 'Construction'}">Construction</option>
+                <option th:selected="${company.industryType == 'Agriculture'}">Agriculture</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1fr 1fr; gap:16px;">
+            <div class="field">
+              <label><i class="fa-solid fa-phone"></i> Procurement Phone / Helpline</label>
+              <input class="input" name="phone" th:value="${company.phone}" required/>
+            </div>
+            <div class="field">
+              <label><i class="fa-solid fa-location-dot"></i> Plant District / City (For Sourcing Map)</label>
+              <input class="input" name="location" th:value="${company.location}" placeholder="e.g. Nashik, Maharashtra"/>
+            </div>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-envelope"></i> Login Email (Read-Only)</label>
+            <input class="input" th:value="${company.email}" disabled style="background:rgba(0,0,0,0.04);"/>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-quote-left"></i> About Procurement / Biomass Requirements</label>
+            <textarea class="input" rows="2" name="bio" th:text="${company.bio}" placeholder="Describe your biomass consumption needs, acceptable moisture levels, and payment terms."></textarea>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-map-pin"></i> Plant / Unloading Facility Address</label>
+            <textarea class="input" rows="2" name="address" th:text="${company.address}" placeholder="Physical address where trucks deliver biomass loads."></textarea>
+          </div>
+
+          <div class="flex justify-between items-center" style="margin-top:20px;">
+            <button type="submit" class="btn btn-primary">Save Changes <i class="fa-solid fa-check"></i></button>
+            <a th:href="@{/company/map}" class="btn btn-outline btn-sm"><i class="fa-solid fa-map"></i> View on Stock Map</a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

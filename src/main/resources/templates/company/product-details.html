@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Product Details')}"></th:block>
+  <style>.field-error{ color:var(--danger); font-size:.76rem; margin-top:2px; font-weight:600; }</style>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('marketplace')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Listing Details','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <a th:href="@{/company/marketplace}" class="btn btn-outline btn-sm" style="margin-bottom:20px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Marketplace
+      </a>
+
+      <div class="grid" style="grid-template-columns:1fr 1.25fr; gap:28px; align-items:start;">
+        
+        <!-- Left: Image & Key Facts -->
+        <div>
+          <div class="card" style="padding:16px; margin-bottom:20px;">
+            <div class="product-thumb" style="height:320px; border-radius:var(--r-lg);" th:style="${product.imagePath == null} ? 'height:320px; border-radius:var(--r-lg); background:linear-gradient(135deg,#8FBF6F,#3F9463);' : 'height:320px; border-radius:var(--r-lg);'">
+              <img th:if="${product.imagePath != null}" th:src="@{${product.imagePath}}" alt=""/>
+              <i th:unless="${product.imagePath != null}" class="fa-solid fa-seedling thumb-icon" style="font-size:3.5rem;"></i>
+              <span class="badge cat-badge" style="background:rgba(0,0,0,0.6); color:#fff;" th:text="${product.category}">Category</span>
+              <span class="badge carbon-badge badge-green" th:text="${product.carbonSaved} + ' kg CO₂e'">0 kg</span>
+            </div>
+          </div>
+
+          <!-- Farmer Card -->
+          <div class="card">
+            <h4 style="margin:0 0 12px;"><i class="fa-solid fa-user-check text-leaf"></i> Farmer Information</h4>
+            <div class="flex items-center gap-3" style="margin-bottom:14px;">
+              <div class="avatar" style="background:#3F9463;" th:text="${#strings.substring(product.farmer.fullName,0,1)}">F</div>
+              <div>
+                <strong style="color:var(--forest-900);" th:text="${product.farmer.fullName}">Farmer Name</strong>
+                <div class="text-xs text-muted"><i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${product.location}">Location</span></div>
+              </div>
+            </div>
+
+            <div class="contact-links" style="margin-top:8px;">
+              <a th:if="${product.farmer.phone != null}" th:href="'tel:' + ${product.farmer.phone}" class="contact-btn btn-call">
+                <i class="fa-solid fa-phone"></i> Call Farmer
+              </a>
+              <a th:if="${product.farmer.phone != null}" th:href="'https://wa.me/' + ${#strings.replace(#strings.replace(product.farmer.phone,'+',''),' ','')}" target="_blank" class="contact-btn btn-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp
+              </a>
+              <a th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${product.latitudeOrDefault} + ',' + ${product.longitudeOrDefault}" target="_blank" class="contact-btn btn-nav">
+                <i class="fa-solid fa-diamond-turn-right"></i> Directions
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Details & Bidding Form -->
+        <div>
+          <div class="card" style="margin-bottom:24px;">
+            <div class="flex justify-between items-center" style="margin-bottom:8px;">
+              <span class="badge badge-green" th:text="${product.category}">Category</span>
+              <span class="badge" th:classappend="${product.status.name() == 'ACTIVE'} ? 'badge-green' : 'badge-neutral'" th:text="${product.status}">ACTIVE</span>
+            </div>
+
+            <h1 style="font-size:2rem; margin:6px 0 12px;" th:text="${product.name}">Product Name</h1>
+            <p class="text-sm text-muted" style="line-height:1.6;" th:text="${product.description != null and !product.description.isBlank() ? product.description : 'Standard agricultural crop residue collected and stored safely after seasonal harvest.'}">Description</p>
+
+            <div class="grid" style="grid-template-columns:repeat(3, 1fr); gap:12px; margin:20px 0;">
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9);">
+                <div class="text-xs text-muted uppercase font-bold">Total Stock</div>
+                <div style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:var(--forest-900);" th:text="${product.quantity} + ' kg'">0 kg</div>
+              </div>
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9);">
+                <div class="text-xs text-muted uppercase font-bold">Asking Rate</div>
+                <div style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:var(--forest-800);" th:text="'₹' + ${product.price} + '/kg'">₹0</div>
+              </div>
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9);">
+                <div class="text-xs text-muted uppercase font-bold">CO₂ Avoidance</div>
+                <div style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:#117A65;" th:text="${product.carbonSaved} + ' kg'">0 kg</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Place Bid Card -->
+          <div class="card" style="border:1.5px solid var(--leaf-500); background:linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(227,245,234,0.6) 100%);">
+            <h4 style="margin:0 0 6px;"><i class="fa-solid fa-gavel text-leaf"></i> Submit Purchase Bid</h4>
+            <p class="text-xs text-muted" style="margin-bottom:18px;">Enter your proposed unit price. The total settlement amount is calculated automatically.</p>
+
+            <form th:action="@{'/company/product/' + ${product.id} + '/bid'}" th:object="${bidForm}" method="post">
+              <div class="field">
+                <label><i class="fa-solid fa-indian-rupee-sign"></i> Your Offer Rate (₹ / kg)</label>
+                <input class="input" type="number" step="0.1" id="bidUnitRate" th:field="*{pricePerUnit}" th:value="${product.price}" required/>
+                <p class="field-error" th:if="${#fields.hasErrors('pricePerUnit')}" th:errors="*{pricePerUnit}"></p>
+              </div>
+
+              <div class="card card-tight" style="background:rgba(255,255,255,0.9); margin-bottom:16px;">
+                <div class="flex justify-between items-center">
+                  <span class="text-xs font-bold text-muted uppercase">Estimated Total Lot Price:</span>
+                  <span id="bidTotalValue" style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:var(--forest-900);">
+                    ₹<span th:text="${#numbers.formatDecimal(product.price * product.quantity, 0, 'COMMA', 0, 'POINT')}">0</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label><i class="fa-solid fa-message"></i> Note to Farmer (Optional)</label>
+                <textarea class="input" rows="2" th:field="*{message}" placeholder="Pickup timing, truck logistics, standing monthly supply terms..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block btn-lg">
+                Submit Purchase Bid <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script th:inline="javascript">
+  var stockQuantity = /*[[${product.quantity}]]*/ 1000;
+  var rateInput = document.getElementById('bidUnitRate');
+  var totalValueDisplay = document.getElementById('bidTotalValue');
+  if (rateInput && totalValueDisplay) {
+    rateInput.addEventListener('input', function() {
+      var r = parseFloat(rateInput.value) || 0;
+      var total = Math.round(r * stockQuantity);
+      totalValueDisplay.innerText = '₹' + total.toLocaleString();
+    });
+  }
+</script>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

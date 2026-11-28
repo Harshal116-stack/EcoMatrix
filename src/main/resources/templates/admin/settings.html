@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Platform Settings')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('settings')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Platform Settings','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body" style="max-width:740px;">
+      
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" style="color:var(--earth-700);"><i class="fa-solid fa-gear"></i> System Parameters</span>
+          <h2 style="margin:2px 0;">Platform Rules &amp; Algorithms</h2>
+          <p class="text-sm text-muted" style="margin:0;">Configure Green Credit calculation formulas, carbon factors, and verification policies.</p>
+        </div>
+      </div>
+
+      <div class="card card-tight" style="background:#E1F4E7; border-color:#A3E4D7; margin-bottom:20px;" th:if="${param.saved != null}">
+        <p class="text-sm" style="margin:0; color:var(--leaf-600); font-weight:700;"><i class="fa-solid fa-circle-check"></i> Platform settings updated successfully.</p>
+      </div>
+
+      <div class="card">
+        <h4 style="margin:0 0 4px;"><i class="fa-solid fa-leaf text-leaf"></i> Green Credit &amp; Verification Rules</h4>
+        <p class="text-xs text-muted" style="margin-bottom:20px;">Adjust environmental math factors applied to newly listed byproducts and completed trades.</p>
+
+        <form th:action="@{/admin/settings}" th:object="${settings}" method="post">
+          <div class="field">
+            <label><i class="fa-solid fa-coins text-warning"></i> Green Credit points awarded per accepted transaction</label>
+            <input class="input" type="number" th:field="*{pointsPerTransaction}" required/>
+            <span class="hint">Base points deposited to buyer account upon farmer bid acceptance.</span>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-scale-balanced text-leaf"></i> Default Carbon Factor (kg CO₂e prevented per kg byproduct)</label>
+            <input class="input" type="number" step="0.01" th:field="*{carbonFactorPerKg}" required/>
+            <span class="hint">Global fallback multiplier applied when calculating carbon saved on byproduct listings (typically 0.31 – 1.46).</span>
+          </div>
+
+          <div class="field">
+            <label><i class="fa-solid fa-gem text-info"></i> Platinum Tier Threshold (Green Credit Score)</label>
+            <input class="input" type="number" th:field="*{platinumThreshold}" required/>
+            <span class="hint">Cumulative credit points needed for corporate offtakers to achieve Platinum leader status.</span>
+          </div>
+
+          <div class="card card-tight" style="background:rgba(27,67,50,0.04); margin:20px 0 24px;">
+            <label class="checkbox-row" style="cursor:pointer; font-weight:600; color:var(--forest-900);">
+              <input type="checkbox" th:field="*{manualVerificationRequired}"/> 
+              <span>Require manual admin verification before new farmers / companies can execute marketplace bids</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">
+            Save Settings &amp; Recompute <i class="fa-solid fa-check"></i>
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

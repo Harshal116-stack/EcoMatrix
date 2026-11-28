@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Biomass Map & Buyers')}"></th:block>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('map')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Biomass Map & Buyers','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Top banner -->
+      <div class="welcome-banner">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-map-pin"></i> Direct Connection Hub</span>
+          <h2 style="margin:4px 0;">Find Local Buyers & Industries Near You</h2>
+          <p class="text-sm" style="margin:0;">Discover verified companies, bio-energy plants, and packaging firms actively buying agricultural residues in your region.</p>
+          <div class="personalized-tags">
+            <span class="streak-pill"><i class="fa-solid fa-location-crosshairs text-success"></i> Your Base: <strong th:text="${farmer.location != null ? farmer.location : 'Maharashtra'}">Nashik</strong></span>
+            <span class="streak-pill"><i class="fa-solid fa-truck-ramp-box"></i> Direct Contact Enabled</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <a th:href="@{/farmer/upload-product}" class="btn btn-primary btn-sm">List New Biomass <i class="fa-solid fa-plus"></i></a>
+        </div>
+      </div>
+
+      <!-- Map & Buyers Layout -->
+      <div class="map-layout">
+        
+        <!-- Left Map Card -->
+        <div class="map-card-wrapper">
+          <div class="map-toolbar">
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-muted font-bold uppercase"><i class="fa-solid fa-filter"></i> Radius:</span>
+              <select id="radiusFilter" class="input" style="padding:4px 10px; font-size:.82rem; height:34px;">
+                <option value="all">All Distances</option>
+                <option value="50">Within 50 km</option>
+                <option value="100" selected>Within 100 km</option>
+                <option value="200">Within 200 km</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="badge badge-green"><i class="fa-solid fa-industry"></i> <span id="companyCount" th:text="${companies.size()}">0</span> Buyers</span>
+              <span class="badge badge-earth"><i class="fa-solid fa-clipboard-list"></i> <span th:text="${requirements.size()}">0</span> Active Demands</span>
+            </div>
+          </div>
+
+          <div id="farmerMap" class="map-canvas"></div>
+        </div>
+
+        <!-- Right Side Buyer & Requirement Cards -->
+        <div class="map-sidebar-list">
+          <h4 style="margin:0 0 6px;"><i class="fa-solid fa-building text-leaf"></i> Verified Buyers</h4>
+          
+          <div th:each="comp : ${companies}" 
+               class="location-item-card" 
+               th:attr="data-id=${comp.id}, data-lat=${comp.latitudeOrDefault}, data-lng=${comp.longitudeOrDefault}, data-name=${comp.fullName}">
+            <div class="flex justify-between items-center" style="margin-bottom:6px;">
+              <span class="badge badge-blue" th:text="${comp.industryType != null ? comp.industryType : 'Biomass Buyer'}">Biofuel</span>
+              <span class="text-xs text-muted"><i class="fa-solid fa-leaf text-success"></i> Score: <strong th:text="${comp.greenScore}">0</strong></span>
+            </div>
+            <h4 style="margin:0 0 4px;" th:text="${comp.fullName}">Company Name</h4>
+            <div class="text-xs text-muted" style="margin-bottom:6px;">
+              <i class="fa-solid fa-location-dot"></i> <span th:text="${comp.location}">Location</span>
+            </div>
+            <p class="text-xs" style="margin-bottom:8px; line-height:1.4;" th:text="${comp.bio != null ? comp.bio : 'Actively procuring agricultural byproducts for renewable processing.'}">Bio</p>
+            
+            <div class="contact-links">
+              <a th:if="${comp.phone != null}" th:href="'tel:' + ${comp.phone}" class="contact-btn btn-call" title="Call directly">
+                <i class="fa-solid fa-phone"></i> Call
+              </a>
+              <a th:if="${comp.phone != null}" th:href="'https://wa.me/' + ${#strings.replace(#strings.replace(comp.phone,'+',''),' ','')}" target="_blank" class="contact-btn btn-whatsapp" title="Chat on WhatsApp">
+                <i class="fa-brands fa-whatsapp"></i> Chat
+              </a>
+              <a th:href="'https://www.google.com/maps/dir/?api=1&destination=' + ${comp.latitudeOrDefault} + ',' + ${comp.longitudeOrDefault}" target="_blank" class="contact-btn btn-nav" title="Get Directions">
+                <i class="fa-solid fa-diamond-turn-right"></i> Route
+              </a>
+            </div>
+          </div>
+
+          <!-- Requirements Spotlight -->
+          <h4 style="margin:16px 0 6px;"><i class="fa-solid fa-bullhorn text-warning"></i> Open Demand Notices</h4>
+          <div th:each="r : ${requirements}" class="card card-tight" style="border-left:3px solid var(--leaf-500); margin-bottom:10px;">
+            <div class="flex justify-between items-center" style="margin-bottom:4px;">
+              <strong class="text-sm" th:text="${r.product}">Rice Straw</strong>
+              <span class="badge badge-amber" th:text="${r.budget}">₹8/kg</span>
+            </div>
+            <div class="text-xs text-muted" style="margin-bottom:4px;">
+              <i class="fa-solid fa-box"></i> Needs: <strong th:text="${r.quantity}">3,000 kg</strong> &bull; <i class="fa-solid fa-location-dot"></i> <span th:text="${r.location}">Nashik</span>
+            </div>
+            <div class="text-xs text-muted" th:text="${r.company.fullName}">Buyer</div>
+            <a th:href="@{/farmer/upload-product}" class="btn btn-outline btn-sm" style="margin-top:8px; width:100%; padding:4px 8px; font-size:.74rem;">Supply This Demand <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+
+<script th:inline="javascript">
+/*<![CDATA[*/
+document.addEventListener('DOMContentLoaded', function() {
+  var userLat = /*[[${farmer.latitudeOrDefault}]]*/ 19.9975;
+  var userLng = /*[[${farmer.longitudeOrDefault}]]*/ 73.7898;
+  var userName = /*[[${farmer.fullName}]]*/ 'Your Location';
+
+  var map = L.map('farmerMap').setView([userLat, userLng], 9);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Farmer's home marker
+  var homeIcon = L.divIcon({
+    className: 'custom-leaflet-pin',
+    html: '<i class="fa-solid fa-house-chimney-user" style="color:#2F7A52;"></i>',
+    iconSize: [38, 38],
+    iconAnchor: [19, 19]
+  });
+
+  L.marker([userLat, userLng], {icon: homeIcon})
+    .addTo(map)
+    .bindPopup('<strong>' + userName + ' (You)</strong><br><span class="text-xs text-muted">Your farm base</span>')
+    .openPopup();
+
+  // Company icon
+  var companyIcon = L.divIcon({
+    className: 'custom-leaflet-pin company-pin',
+    html: '<i class="fa-solid fa-industry"></i>',
+    iconSize: [36, 36],
+    iconAnchor: [18, 18]
+  });
+
+  var cards = document.querySelectorAll('.location-item-card');
+  var markers = [];
+
+  cards.forEach(function(card) {
+    var lat = parseFloat(card.getAttribute('data-lat'));
+    var lng = parseFloat(card.getAttribute('data-lng'));
+    var name = card.getAttribute('data-name');
+    var id = card.getAttribute('data-id');
+
+    if (!isNaN(lat) && !isNaN(lng)) {
+      var popupContent = '<div class="map-popup-card">' +
+        '<h4>' + name + '</h4>' +
+        '<span class="popup-tag badge badge-blue">Verified Buyer</span>' +
+        '<div style="margin-top:6px; display:flex; gap:6px;">' +
+        '<a href="https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng + '" target="_blank" class="contact-btn btn-nav"><i class="fa-solid fa-diamond-turn-right"></i> Navigate</a>' +
+        '</div>' +
+        '</div>';
+
+      var marker = L.marker([lat, lng], {icon: companyIcon})
+        .addTo(map)
+        .bindPopup(popupContent);
+
+      markers.push({id: id, marker: marker, lat: lat, lng: lng});
+
+      card.addEventListener('click', function() {
+        map.flyTo([lat, lng], 13);
+        marker.openPopup();
+        cards.forEach(function(c) { c.classList.remove('highlighted'); });
+        card.classList.add('highlighted');
+      });
+    }
+  });
+
+  // Fit bounds if multiple markers exist
+  if (markers.length > 0) {
+    var group = new L.featureGroup(markers.map(function(m){ return m.marker; }));
+    group.addLayer(L.marker([userLat, userLng]));
+    map.fitBounds(group.getBounds().pad(0.15));
+  }
+});
+/*]]>*/
+</script>
+</body>
+</html>

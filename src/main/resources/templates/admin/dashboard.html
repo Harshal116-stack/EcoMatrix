@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Admin Console')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('dashboard')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Console Overview','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body">
+      
+      <!-- Welcome & Platform Health Banner -->
+      <div class="welcome-banner" style="background:linear-gradient(135deg, rgba(107,79,59,0.12) 0%, rgba(255,255,255,0.85) 100%); border-color:rgba(107,79,59,0.25);">
+        <div>
+          <span class="eyebrow" style="color:var(--earth-700);"><i class="fa-solid fa-shield-halved"></i> Platform Governance</span>
+          <h2 style="margin:4px 0;">Ecomatrix Exchange Command Center</h2>
+          <p class="text-sm text-muted" style="margin:0;">Real-time oversight of market transactions, stakeholder verifications, and certified decarbonization metrics.</p>
+          <div class="personalized-tags">
+            <span class="streak-pill" style="border-color:rgba(107,79,59,0.2);"><i class="fa-solid fa-circle-check text-success"></i> All Platform Services Operational</span>
+            <span class="streak-pill" style="border-color:rgba(107,79,59,0.2);"><i class="fa-solid fa-scale-balanced text-leaf"></i> Carbon Ledger Synced</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <a th:href="@{/admin/settings}" class="btn btn-outline btn-sm"><i class="fa-solid fa-gear"></i> Platform Rules</a>
+          <a th:href="@{/admin/reports}" class="btn btn-primary btn-sm" style="background:var(--forest-850);"><i class="fa-solid fa-file-contract"></i> Platform Report</a>
+        </div>
+      </div>
+
+      <!-- 8 Key Metrics Grid -->
+      <div class="stat-grid" style="grid-template-columns:repeat(4, 1fr); margin-bottom:24px;">
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#E5F6EC; color:#2F7A52;"><i class="fa-solid fa-user-tie"></i></div>
+            <span class="stat-trend trend-up">Active</span>
+          </div>
+          <div class="stat-value" th:text="${farmerCount}">0</div>
+          <div class="stat-label">Registered Farmers</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#E2F3F1; color:#1E7A6F;"><i class="fa-solid fa-industry"></i></div>
+            <span class="stat-trend trend-up">Corporate</span>
+          </div>
+          <div class="stat-value" th:text="${companyCount}">0</div>
+          <div class="stat-label">Buying Companies</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#FEF9E7; color:#B78103;"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <span class="stat-trend trend-up">Live</span>
+          </div>
+          <div class="stat-value" th:text="${productCount}">0</div>
+          <div class="stat-label">Active Listed Lots</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#EBF5FB; color:#2471A3;"><i class="fa-solid fa-receipt"></i></div>
+            <span class="stat-trend trend-up">Settled</span>
+          </div>
+          <div class="stat-value" th:text="${transactionCount}">0</div>
+          <div class="stat-label">Total Transactions</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#FDF2E9; color:#A04000;"><i class="fa-solid fa-gavel"></i></div>
+            <span class="stat-trend trend-neutral" th:text="${pendingBidCount} + ' live'">0 live</span>
+          </div>
+          <div class="stat-value" th:text="${pendingBidCount}">0</div>
+          <div class="stat-label">Pending Bids</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#FDEDEC; color:#C0392B;"><i class="fa-solid fa-hourglass-half"></i></div>
+            <span class="stat-trend trend-neutral">Review</span>
+          </div>
+          <div class="stat-value" th:text="${pendingVerificationCount}">0</div>
+          <div class="stat-label">Pending Verifications</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#E8F8F5; color:#117A65;"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+            <span class="stat-trend trend-up">CO₂e</span>
+          </div>
+          <div class="stat-value" th:text="${#numbers.formatDecimal(totalCarbonSaved, 0, 'COMMA', 0, 'POINT')} + ' kg'">0 kg</div>
+          <div class="stat-label">Total Carbon Diverted</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#F4ECF7; color:#7D3C98;"><i class="fa-solid fa-sack-dollar"></i></div>
+            <span class="stat-trend trend-up">GMV</span>
+          </div>
+          <div class="stat-value" th:text="'₹' + ${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')}">₹0</div>
+          <div class="stat-label">Gross Market Trade</div>
+        </div>
+      </div>
+
+      <!-- Quick Oversight Navigation Modules -->
+      <h4 style="margin:0 0 16px;"><i class="fa-solid fa-sliders text-leaf"></i> Governance &amp; Moderation Channels</h4>
+      <div class="grid" style="grid-template-columns:repeat(3, 1fr); gap:18px;">
+        <a th:href="@{/admin/farmers}" class="card card-hover" style="text-decoration:none; color:inherit;">
+          <div class="flex items-center gap-3">
+            <div class="avatar" style="background:#E5F6EC; color:#2F7A52; box-shadow:none;"><i class="fa-solid fa-user-tie"></i></div>
+            <div>
+              <h4 style="margin:0 0 2px;">Farmers Directory</h4>
+              <p class="text-xs text-muted" style="margin:0;">Verify identity, inspect land holdings, or review accounts.</p>
+            </div>
+          </div>
+        </a>
+
+        <a th:href="@{/admin/companies}" class="card card-hover" style="text-decoration:none; color:inherit;">
+          <div class="flex items-center gap-3">
+            <div class="avatar" style="background:#E2F3F1; color:#1E7A6F; box-shadow:none;"><i class="fa-solid fa-industry"></i></div>
+            <div>
+              <h4 style="margin:0 0 2px;">Companies Directory</h4>
+              <p class="text-xs text-muted" style="margin:0;">Verify GST certificates, industrial sectors, and credit scores.</p>
+            </div>
+          </div>
+        </a>
+
+        <a th:href="@{/admin/products}" class="card card-hover" style="text-decoration:none; color:inherit;">
+          <div class="flex items-center gap-3">
+            <div class="avatar" style="background:#FEF9E7; color:#B78103; box-shadow:none;"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div>
+              <h4 style="margin:0 0 2px;">Products Oversight</h4>
+              <p class="text-xs text-muted" style="margin:0;">Moderate listings, verify photo authenticity, and price ranges.</p>
+            </div>
+          </div>
+        </a>
+
+        <a th:href="@{/admin/bids}" class="card card-hover" style="text-decoration:none; color:inherit;">
+          <div class="flex items-center gap-3">
+            <div class="avatar" style="background:#FDF2E9; color:#A04000; box-shadow:none;"><i class="fa-solid fa-gavel"></i></div>
+            <div>
+              <h4 style="margin:0 0 2px;">Bids &amp; Disputes</h4>
+              <p class="text-xs text-muted" style="margin:0;">Mediate negotiations or cancel stuck transactions.</p>
+            </div>
+          </div>
+        </a>
+
+        <a th:href="@{/admin/transactions}" class="card card-hover" style="text-decoration:none; color:inherit;">
+          <div class="flex items-center gap-3">
+            <div class="avatar" style="background:#EBF5FB; color:#2471A3; box-shadow:none;"><i class="fa-solid fa-receipt"></i></div>
+            <div>
+              <h4 style="margin:0 0 2px;">Transactions &amp; Payments</h4>
+              <p class="text-xs text-muted" style="margin:0;">Reconcile bank transfers and update payment verification status.</p>
+            </div>
+          </div>
+        </a>
+
+        <a th:href="@{/admin/settings}" class="card card-hover" style="text-decoration:none; color:inherit;">
+          <div class="flex items-center gap-3">
+            <div class="avatar" style="background:#EDE6DD; color:#6B4F3B; box-shadow:none;"><i class="fa-solid fa-gear"></i></div>
+            <div>
+              <h4 style="margin:0 0 2px;">Platform Parameters</h4>
+              <p class="text-xs text-muted" style="margin:0;">Configure Green Credit multiplier rules and thresholds.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Company Dashboard')}"></th:block>
+  <style>
+    .distinct-impact-card{
+      border-radius:var(--r-xl);
+      padding:30px;
+      margin-bottom:28px;
+      background:linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(226,243,241,0.85) 60%, rgba(234,245,238,0.65) 100%);
+      border:1.5px solid rgba(30, 122, 111, 0.4);
+      box-shadow:0 0 35px rgba(30, 122, 111, 0.16), 0 12px 35px -8px rgba(22, 54, 38, 0.1);
+      position:relative;
+      overflow:hidden;
+    }
+    .distinct-impact-card::before{
+      content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px;
+      background:radial-gradient(circle, rgba(30, 122, 111, 0.22) 0%, transparent 70%); border-radius:50%;
+      pointer-events:none;
+    }
+    .distinct-badge{
+      display:inline-flex; align-items:center; gap:6px;
+      background:linear-gradient(135deg, #1E7A6F, #0E4E46);
+      color:#fff; font-size:.76rem; font-weight:700;
+      padding:5px 14px; border-radius:var(--r-pill);
+      box-shadow:0 4px 12px rgba(30,122,111,0.25);
+    }
+    .calc-slider-wrap{
+      display:flex; flex-direction:column; gap:8px; margin:14px 0;
+    }
+    .calc-slider{
+      -webkit-appearance:none; width:100%; height:8px; border-radius:99px;
+      background:rgba(27,67,50,0.14); outline:none; transition:background .2s;
+    }
+    .calc-slider::-webkit-slider-thumb{
+      -webkit-appearance:none; appearance:none; width:22px; height:22px; border-radius:50%;
+      background:#1E7A6F; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.25);
+      border:2px solid #fff;
+    }
+  </style>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('dashboard')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Dashboard','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <span class="eyebrow dyn-greeting"><i class="fa-solid fa-sun text-leaf"></i> Procurement Overview</span>
+          <h2 style="margin:4px 0;" th:text="${company.fullName}">Company Name</h2>
+          <p class="text-sm text-muted" style="margin:0; max-width:640px;">
+            Secure agricultural residues from regional farmers, eliminate Scope-3 transport emissions, and earn certified Green Credits for BRSR compliance.
+          </p>
+          <div class="personalized-tags">
+            <span class="user-tier-badge" 
+                  th:classappend="${currentTier == 'Platinum' ? 'tier-badge-platinum' : (currentTier == 'Gold' ? 'tier-badge-gold' : (currentTier == 'Silver' ? 'tier-badge-silver' : 'tier-badge-bronze'))}">
+              <i class="fa-solid" th:classappend="${currentTier == 'Platinum' ? 'fa-gem' : (currentTier == 'Gold' ? 'fa-crown' : (currentTier == 'Silver' ? 'fa-award' : 'fa-seedling'))}"></i>
+              <span th:text="${currentTier} + ' Tier Offtaker'">Silver Tier Offtaker</span>
+            </span>
+            <span class="streak-pill"><i class="fa-solid fa-industry text-primary"></i> <span th:text="${company.industryType != null ? company.industryType : 'Bio-Energy'}">Biofuel</span></span>
+            <span class="streak-pill"><i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${company.location != null ? company.location : 'Maharashtra'}">Nashik</span></span>
+          </div>
+        </div>
+        <div class="flex gap-2 flex-wrap">
+          <a th:href="@{/company/map}" class="btn btn-outline"><i class="fa-solid fa-map-location-dot"></i> Stock GIS Map</a>
+          <a th:href="@{/company/marketplace}" class="btn btn-primary"><i class="fa-solid fa-store"></i> Browse Marketplace</a>
+        </div>
+      </div>
+
+      <!-- Real Dynamic Metric Cards (No Fake Numbers) -->
+      <div class="stat-grid">
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+            <span class="stat-trend trend-up">Contracts</span>
+          </div>
+          <div class="stat-value" th:text="${purchaseCount}">0</div>
+          <div class="stat-label">Executed Purchases</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#EBF5FB; color:#2471A3;"><i class="fa-solid fa-gavel"></i></div>
+            <span class="stat-trend trend-neutral" th:text="${activeBidCount} + ' active'">0 active</span>
+          </div>
+          <div class="stat-value" th:text="${activeBidCount}">0</div>
+          <div class="stat-label">Pending Sourcing Bids</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#E8F8F5; color:#117A65;"><i class="fa-solid fa-seedling"></i></div>
+            <span class="stat-trend trend-up">Accrued</span>
+          </div>
+          <div class="stat-value" th:text="${currentScore}">0</div>
+          <div class="stat-label">Green Credit Balance</div>
+        </div>
+
+        <div class="card stat-card">
+          <div class="stat-header">
+            <div class="stat-icon" style="background:#FEF9E7; color:#B78103;"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+            <span class="stat-trend trend-up">Scope-3</span>
+          </div>
+          <div class="stat-value" th:text="${#numbers.formatDecimal(company.carbonSaved != null ? company.carbonSaved : 0.0, 1, 2)} + ' t'">0.00 t</div>
+          <div class="stat-label">Audited CO₂ Avoidance</div>
+        </div>
+      </div>
+
+      <!-- Green Credit Progress & Tier Progression Card -->
+      <div class="card" style="margin-bottom:28px;">
+        <div class="flex justify-between items-center flex-wrap gap-2" style="margin-bottom:12px;">
+          <div>
+            <h4 style="margin:0 0 2px;"><i class="fa-solid fa-chart-pie text-leaf"></i> Green Credit Tier Progression</h4>
+            <p class="text-xs text-muted" style="margin:0;">
+              Currently <strong th:text="${currentScore}">0</strong> points. Need <strong th:text="${pointsNeeded}">0</strong> more points to achieve <strong th:text="${nextTier}">Gold</strong> status.
+            </p>
+          </div>
+          <span class="user-tier-badge tier-badge-platinum" th:text="'Next Target: ' + ${nextTierTarget} + ' pts'">Target</span>
+        </div>
+        <div class="progress" style="height:12px;">
+          <span th:style="'width:' + ${tierProgressPercent} + '%;'"></span>
+        </div>
+      </div>
+
+      <!-- DISTINCT REACTIVE GREEN CREDIT CALCULATION SECTION -->
+      <div class="distinct-impact-card">
+        <div class="flex justify-between items-center flex-wrap gap-3" style="margin-bottom:20px;">
+          <div>
+            <span class="distinct-badge"><i class="fa-solid fa-certificate"></i> Verified MoEFCC &amp; BRSR Standards</span>
+            <h3 style="margin:8px 0 2px;">Corporate Decarbonization Methodology &amp; Live Estimator</h3>
+            <p class="text-sm text-muted" style="margin:0;">Simulate the emissions prevented and certified Green Credits earned prior to submitting bids.</p>
+          </div>
+          <a th:href="@{/company/sustainability}" class="btn btn-outline btn-sm">Full Framework Details &rarr;</a>
+        </div>
+
+        <!-- 3-Pillar Calculation Methodology Cards -->
+        <div class="grid" style="grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:24px;">
+          <div class="card card-tight" style="background:rgba(255,255,255,0.9); border:1px solid rgba(30,122,111,0.2);">
+            <div class="flex items-center gap-2" style="margin-bottom:6px;">
+              <div class="avatar avatar-sm" style="width:26px; height:26px; font-size:.7rem; background:#1E7A6F;">1</div>
+              <strong style="font-size:.88rem; color:var(--forest-900);">Stubble Burning Emission Factor</strong>
+            </div>
+            <p class="text-xs text-muted" style="margin:0; line-height:1.4;">
+              MoEFCC emission baselines: <strong>1.52</strong> for Rice Straw, <strong>1.46</strong> for Rice Husk, <strong>1.35</strong> for Wheat Straw, and <strong>1.20</strong> for Bagasse (t CO₂e / MT).
+            </p>
+          </div>
+
+          <div class="card card-tight" style="background:rgba(255,255,255,0.9); border:1px solid rgba(30,122,111,0.2);">
+            <div class="flex items-center gap-2" style="margin-bottom:6px;">
+              <div class="avatar avatar-sm" style="width:26px; height:26px; font-size:.7rem; background:#1E7A6F;">2</div>
+              <strong style="font-size:.88rem; color:var(--forest-900);">Direct Avoidance Metric</strong>
+            </div>
+            <p class="text-xs text-muted" style="margin:0; line-height:1.4;">
+              $$\text{CO}_2\text{ Avoided (MT)} = \frac{\text{Quantity (kg)}}{1000} \times E_f$$
+              Diverts toxic particulate matter ($PM_{2.5}$) and qualifies for Scope-3 reductions.
+            </p>
+          </div>
+
+          <div class="card card-tight" style="background:rgba(255,255,255,0.9); border:1px solid rgba(30,122,111,0.2);">
+            <div class="flex items-center gap-2" style="margin-bottom:6px;">
+              <div class="avatar avatar-sm" style="width:26px; height:26px; font-size:.7rem; background:#1E7A6F;">3</div>
+              <strong style="font-size:.88rem; color:var(--forest-900);">Accredited Green Credits</strong>
+            </div>
+            <p class="text-xs text-muted" style="margin:0; line-height:1.4;">
+              $$\text{Credits} = (\text{CO}_2\text{ Avoided MT} \times 10) + 15\text{ Bonus}$$
+              Logged automatically into your digital compliance report with immutable transaction hash.
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Reactive Simulator Widget -->
+        <div class="card" style="background:rgba(255,255,255,0.92); border:1.5px solid rgba(30,122,111,0.25);">
+          <div class="flex justify-between items-center flex-wrap gap-2" style="margin-bottom:14px;">
+            <strong style="font-size:.95rem; color:var(--forest-900);"><i class="fa-solid fa-calculator text-leaf"></i> Reactive Procurement Sourcing Simulator</strong>
+            <span id="companyOutTier" class="user-tier-badge tier-badge-gold"><i class="fa-solid fa-crown"></i> Gold Tier</span>
+          </div>
+
+          <div class="grid" style="grid-template-columns:1.2fr 1fr; gap:24px; align-items:center;">
+            <div>
+              <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+                <div class="field" style="margin:0;">
+                  <label class="text-xs">Select Crop Residue</label>
+                  <select id="companyCalcResidue" class="input" style="height:38px; font-size:.85rem;">
+                    <option value="Rice Straw" selected>Paddy / Rice Straw (1.52 factor)</option>
+                    <option value="Rice Husk">Rice Husk (1.46 factor)</option>
+                    <option value="Sugarcane Bagasse">Sugarcane Bagasse (1.20 factor)</option>
+                    <option value="Wheat Straw">Wheat Straw (1.35 factor)</option>
+                    <option value="Cotton Stalks">Cotton Stalks (1.40 factor)</option>
+                  </select>
+                </div>
+                <div class="field" style="margin:0;">
+                  <label class="text-xs">Procurement Volume (kg)</label>
+                  <input type="number" id="companyCalcQtyInput" class="input" value="10000" min="500" max="200000" step="500" style="height:38px; font-size:.85rem;"/>
+                </div>
+              </div>
+
+              <div class="calc-slider-wrap">
+                <input type="range" id="companyCalcRange" class="calc-slider" min="500" max="50000" step="500" value="10000"/>
+                <div class="flex justify-between text-xs text-muted">
+                  <span>500 kg (0.5 t)</span>
+                  <span>25,000 kg (25 t)</span>
+                  <span>50,000 kg (50 t)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Reactive Output KPI Cards -->
+            <div class="calc-kpi-grid">
+              <div class="calc-kpi-card" style="padding:14px;">
+                <div class="lbl">Green Credits</div>
+                <div class="val" id="companyOutCredits" style="color:var(--forest-800); font-size:1.6rem;">175</div>
+                <div class="text-xs text-muted">Certified Credits</div>
+              </div>
+              <div class="calc-kpi-card" style="padding:14px;">
+                <div class="lbl">Avoided CO₂e</div>
+                <div class="val" id="companyOutCo2" style="color:#2E7D32; font-size:1.6rem;">15.20 t</div>
+                <div class="text-xs text-muted">Metric Tons GHG</div>
+              </div>
+              <div class="calc-kpi-card" style="padding:14px;">
+                <div class="lbl">PM2.5 Prevented</div>
+                <div class="val" id="companyOutPm" style="color:#D35400; font-size:1.6rem;">32.0 kg</div>
+                <div class="text-xs text-muted">Toxic Smog Particles</div>
+              </div>
+              <div class="calc-kpi-card" style="padding:14px;">
+                <div class="lbl">Market ESG Value</div>
+                <div class="val" id="companyOutValue" style="color:#117A65; font-size:1.6rem;">₹61,250</div>
+                <div class="text-xs text-muted">Benchmark @ ₹350/credit</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sourcing Radar Map Quick Link Bar -->
+      <div class="card" style="margin-bottom:28px; background:linear-gradient(135deg, rgba(30,122,111,0.08) 0%, rgba(255,255,255,0.85) 100%); border:1px solid rgba(30,122,111,0.2);">
+        <div class="flex justify-between items-center flex-wrap gap-3">
+          <div class="flex items-center gap-3">
+            <div style="width:48px; height:48px; border-radius:14px; background:#1E7A6F; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.3rem;">
+              <i class="fa-solid fa-map-location-dot"></i>
+            </div>
+            <div>
+              <h4 style="margin:0 0 2px;">Nearby Farmer Biomass GIS Radar</h4>
+              <p class="text-sm text-muted" style="margin:0;">Source residues within 50–100 km to drastically minimize Scope-3 transport logistics emissions.</p>
+            </div>
+          </div>
+          <a th:href="@{/company/map}" class="btn btn-outline btn-sm">Open Stock GIS Map &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Recommended Marketplace Lots -->
+      <div class="card">
+        <div class="flex justify-between items-center" style="margin-bottom:16px;">
+          <div>
+            <h4 style="margin:0 0 2px;"><i class="fa-solid fa-store text-leaf"></i> Available Biomass Near You</h4>
+            <p class="text-xs text-muted" style="margin:0;">Verified active stocks ready for procurement pickup.</p>
+          </div>
+          <a th:href="@{/company/marketplace}" class="text-sm font-semibold" style="color:var(--leaf-600);">See all in marketplace &rarr;</a>
+        </div>
+
+        <div class="grid" style="grid-template-columns:repeat(3, 1fr); gap:18px;">
+          <div class="product-card card-tight" th:each="p, pStat : ${products}" th:if="${pStat.index < 3}">
+            <div class="product-thumb" th:style="${p.imagePath == null} ? 'background:linear-gradient(135deg,#8FBF6F,#3F9463);' : ''">
+              <img th:if="${p.imagePath != null}" th:src="@{${p.imagePath}}" alt=""/>
+              <i th:unless="${p.imagePath != null}" class="fa-solid fa-seedling thumb-icon"></i>
+              <span class="badge badge-green carbon-badge" th:text="${p.carbonSaved} + ' kg CO₂e'">0 kg</span>
+            </div>
+            <div class="flex justify-between items-center" style="margin-top:6px;">
+              <h4 style="margin:0;" th:text="${p.name}">Product Name</h4>
+              <div class="product-price">₹<span th:text="${p.price}">0</span><small> /kg</small></div>
+            </div>
+            <div class="product-meta">
+              <span><i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${p.location}">Location</span></span>
+              <span><i class="fa-solid fa-weight-hanging"></i> <span th:text="${p.quantity}">0</span> kg</span>
+            </div>
+            <div class="flex justify-between items-center" style="margin-top:8px; border-top:1px solid rgba(27,67,50,0.08); padding-top:8px;">
+              <span class="text-xs text-muted"><i class="fa-solid fa-user"></i> <span th:text="${p.farmer.fullName}">Farmer</span></span>
+              <a th:href="@{'/company/product/' + ${p.id}}" class="btn btn-primary btn-sm">Place Bid</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Company Dashboard Reactive Green Credit Calculator
+  document.addEventListener('DOMContentLoaded', function() {
+    var residueSel = document.getElementById('companyCalcResidue');
+    var qtyInput = document.getElementById('companyCalcQtyInput');
+    var rangeSlider = document.getElementById('companyCalcRange');
+
+    var factors = {
+      'Rice Straw': 1.52,
+      'Rice Husk': 1.46,
+      'Cotton Stalks': 1.40,
+      'Wheat Straw': 1.35,
+      'Sugarcane Bagasse': 1.20
+    };
+
+    function updateCompanyCalc() {
+      var crop = residueSel ? residueSel.value : 'Rice Straw';
+      var factor = factors[crop] || 1.35;
+      var qtyKg = parseFloat(qtyInput ? qtyInput.value : 0) || 0;
+      var qtyTons = qtyKg / 1000.0;
+
+      var co2SavedTons = qtyTons * factor;
+      var greenCredits = Math.round(co2SavedTons * 10.0 * 1.15);
+      var pmPreventedKg = (qtyTons * 3.2).toFixed(1);
+      var estimatedValuationRs = Math.round(greenCredits * 350);
+
+      var elCredits = document.getElementById('companyOutCredits');
+      var elCo2 = document.getElementById('companyOutCo2');
+      var elPm = document.getElementById('companyOutPm');
+      var elVal = document.getElementById('companyOutValue');
+      var elTier = document.getElementById('companyOutTier');
+
+      if (elCredits) elCredits.innerText = greenCredits.toLocaleString();
+      if (elCo2) elCo2.innerText = co2SavedTons.toFixed(2) + ' t';
+      if (elPm) elPm.innerText = pmPreventedKg + ' kg';
+      if (elVal) elVal.innerText = '₹' + estimatedValuationRs.toLocaleString();
+
+      if (elTier) {
+        if (greenCredits >= 1000) {
+          elTier.className = 'user-tier-badge tier-badge-platinum';
+          elTier.innerHTML = '<i class="fa-solid fa-gem"></i> Platinum Tier';
+        } else if (greenCredits >= 500) {
+          elTier.className = 'user-tier-badge tier-badge-gold';
+          elTier.innerHTML = '<i class="fa-solid fa-crown"></i> Gold Tier';
+        } else if (greenCredits >= 250) {
+          elTier.className = 'user-tier-badge tier-badge-silver';
+          elTier.innerHTML = '<i class="fa-solid fa-award"></i> Silver Tier';
+        } else {
+          elTier.className = 'user-tier-badge tier-badge-bronze';
+          elTier.innerHTML = '<i class="fa-solid fa-seedling"></i> Bronze Tier';
+        }
+      }
+    }
+
+    if (qtyInput && rangeSlider) {
+      qtyInput.addEventListener('input', function() {
+        rangeSlider.value = qtyInput.value;
+        updateCompanyCalc();
+      });
+      rangeSlider.addEventListener('input', function() {
+        qtyInput.value = rangeSlider.value;
+        updateCompanyCalc();
+      });
+    }
+    if (residueSel) residueSel.addEventListener('change', updateCompanyCalc);
+    updateCompanyCalc();
+  });
+</script>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

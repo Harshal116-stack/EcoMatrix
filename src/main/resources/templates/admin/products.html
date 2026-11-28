@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Product Oversight')}"></th:block>
+</head>
+<body data-role="admin">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarAdmin('products')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Product Oversight','Admin',@{/admin/dashboard},@{/admin/dashboard})}"></div>
+    <div class="page-body">
+      
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" style="color:var(--earth-700);"><i class="fa-solid fa-boxes-stacked"></i> Listings Governance</span>
+          <h2 style="margin:2px 0;">Marketplace Products Oversight</h2>
+          <p class="text-sm text-muted" style="margin:0;">Monitor all active agricultural byproduct listings and moderate content.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Farmer Supplier</th>
+                <th>Volume</th>
+                <th>Asking Price</th>
+                <th>Carbon Saved</th>
+                <th style="text-align:right;">Moderation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p : ${products}">
+                <td>
+                  <strong style="color:var(--forest-900);" th:text="${p.name}">Product</strong>
+                  <div class="text-xs text-muted" th:text="${p.location}">Location</div>
+                </td>
+                <td><span class="badge badge-green" th:text="${p.category}">Category</span></td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="avatar avatar-sm" style="width:26px; height:26px; font-size:.68rem; background:#3F9463;">F</span>
+                    <span th:text="${p.farmer.fullName}">Farmer Name</span>
+                  </div>
+                </td>
+                <td><strong th:text="${p.quantity} + ' kg'">0 kg</strong></td>
+                <td><strong style="color:var(--forest-800); font-family:var(--font-display);" th:text="'₹' + ${p.price} + '/kg'">₹0</strong></td>
+                <td><span class="badge badge-green" th:text="${p.carbonSaved} + ' kg CO₂e'">0 kg</span></td>
+                <td style="text-align:right;">
+                  <form th:action="@{'/admin/products/' + ${p.id} + '/remove'}" method="post" style="margin:0; display:inline-block;" onsubmit="return confirm('Remove this listing from the active marketplace?');">
+                    <button type="submit" class="btn btn-sm btn-danger">
+                      <i class="fa-solid fa-trash-can"></i> Remove
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${products.isEmpty()}">
+                <td colspan="7" class="text-center text-muted" style="padding:32px;">No products currently listed on the marketplace.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

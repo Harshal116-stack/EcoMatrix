@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: head('Getting Started')}"></th:block>
+<style>
+  .tut-step{ display:flex; gap:18px; align-items:flex-start; padding:22px 0; border-bottom:1px solid rgba(27,67,50,.08); }
+  .tut-step:last-child{ border-bottom:none; }
+  .tut-num{ width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg, var(--leaf-500), var(--forest-700)); color:#fff; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:700; flex-shrink:0; }
+  .tut-faq details{ border-bottom:1px solid rgba(27,67,50,.08); padding:14px 0; }
+  .tut-faq summary{ cursor:pointer; font-weight:600; color:var(--forest-800); }
+  .tut-faq p{ margin-top:10px; }
+</style>
+</head>
+<body data-role="farmer">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarFarmer('tutorial')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Getting Started','Farmer',@{/farmer/notifications},@{/farmer/profile})}"></div>
+    <div class="page-body" style="max-width:820px;">
+      <div class="card" style="background:linear-gradient(120deg, rgba(63,148,99,.14), rgba(255,255,255,.5)); margin-bottom:24px;">
+        <span class="eyebrow">Welcome to Ecomatrix</span><h2 style="margin-top:4px;">Your 4-step guide to your first sale</h2>
+        <p class="text-sm" style="margin-bottom:0;">Follow these steps and you could have a buyer for your byproducts within days, not seasons.</p>
+      </div>
+      <div class="card" style="margin-bottom:24px;">
+        <div class="tut-step"><div class="tut-num">1</div><div>
+          <h4 style="margin-bottom:4px;">Upload your first byproduct</h4>
+          <p class="text-sm" style="margin-bottom:8px;">Go to <strong>Upload Product</strong>, pick a category (rice husk, bagasse, straw, shells...), and add quantity, price and — if you have one — a photo. A clear photo builds trust with buyers.</p>
+          <a th:href="@{/farmer/upload-product}" class="btn btn-sm btn-outline">Go to Upload Product <i class="fa-solid fa-arrow-right"></i></a>
+        </div></div>
+        <div class="tut-step"><div class="tut-num">2</div><div>
+          <h4 style="margin-bottom:4px;">Wait for bids to arrive</h4>
+          <p class="text-sm" style="margin-bottom:0;">Verified companies browse the marketplace and place offers on your listing. You'll get a notification the moment a bid comes in — check <strong>Received Bids</strong> any time.</p>
+        </div></div>
+        <div class="tut-step"><div class="tut-num">3</div><div>
+          <h4 style="margin-bottom:4px;">Accept the best offer</h4>
+          <p class="text-sm" style="margin-bottom:0;">Compare offers in <strong>Received Bids</strong> and accept the one you're happy with. Accepting automatically marks the listing sold and notifies the buyer — every other pending bid on that listing is closed out for you.</p>
+        </div></div>
+        <div class="tut-step"><div class="tut-num">4</div><div>
+          <h4 style="margin-bottom:4px;">Track your earnings and impact</h4>
+          <p class="text-sm" style="margin-bottom:0;"><strong>Sales History</strong> keeps a running log of every completed sale, and <strong>Reports</strong> gives you one printable summary of your listings, sales and the carbon you've prevented.</p>
+        </div></div>
+      </div>
+      <div class="card tut-faq">
+        <h4>Common questions</h4>
+        <details><summary>How is my price decided?</summary><p class="text-sm">You set the asking price when you list. Companies bid against that price — you're never forced to accept an offer below what you're comfortable with.</p></details>
+        <details><summary>Do I need to deliver the byproduct myself?</summary><p class="text-sm">Pickup arrangements are agreed directly with the buyer after a bid is accepted — mention your preferred pickup details in the listing description.</p></details>
+        <details><summary>What if no one bids on my listing?</summary><p class="text-sm">Try adjusting your price to match similar listings, or add a clearer description and photo — both noticeably increase bid activity.</p></details>
+        <details><summary>Is there a fee to sell on Ecomatrix?</summary><p class="text-sm">No — listing and selling on Ecomatrix is free for farmers.</p></details>
+      </div>
+    </div>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

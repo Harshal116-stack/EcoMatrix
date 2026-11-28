@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('My Bids')}"></th:block>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('bids')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('My Bids','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Page Header -->
+      <div class="page-head">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-gavel"></i> Sourcing Bids</span>
+          <h2 style="margin:2px 0;">My Active &amp; Past Bids</h2>
+          <p class="text-sm text-muted" style="margin:0;">Track status of purchase offers submitted to farmers across the marketplace.</p>
+        </div>
+        <a th:href="@{/company/marketplace}" class="btn btn-primary btn-sm"><i class="fa-solid fa-store"></i> Browse Marketplace</a>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Target Biomass</th>
+                <th>Farmer / Producer</th>
+                <th>Offered Rate</th>
+                <th>Total Bid Value</th>
+                <th>Submission Date</th>
+                <th>Bid Status</th>
+                <th style="text-align:right;">Listing</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="b : ${bids}">
+                <td>
+                  <strong style="color:var(--forest-900);" th:text="${b.product.name}">Product</strong>
+                  <div class="text-xs text-muted" th:text="${b.product.category}">Category</div>
+                </td>
+                <td>
+                  <div class="flex items-center gap-2">
+                    <span class="avatar avatar-sm" style="width:28px; height:28px; font-size:.7rem; background:#3F9463;">F</span>
+                    <div>
+                      <strong th:text="${b.product.farmer.fullName}">Farmer Name</strong>
+                      <div class="text-xs text-muted"><i class="fa-solid fa-location-dot"></i> <span th:text="${b.product.location}">Location</span></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <strong style="font-family:var(--font-display); font-size:1.05rem; color:var(--forest-800);" th:text="'₹' + ${b.pricePerUnit} + '/kg'">₹0/kg</strong>
+                </td>
+                <td>
+                  <strong th:text="'₹' + ${#numbers.formatDecimal(b.amount, 0, 'COMMA', 0, 'POINT')}">₹0</strong>
+                </td>
+                <td class="text-xs text-muted" th:text="${#temporals.format(b.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</td>
+                <td>
+                  <span class="badge" th:classappend="${b.status.name() == 'ACCEPTED'} ? 'badge-green' : (${b.status.name() == 'REJECTED'} ? 'badge-red' : 'badge-amber')" th:text="${b.status}">PENDING</span>
+                </td>
+                <td style="text-align:right;">
+                  <a th:href="@{'/company/product/' + ${b.product.id}}" class="btn btn-outline btn-sm" style="font-size:.75rem;">View Listing</a>
+                </td>
+              </tr>
+              <tr th:if="${bids.isEmpty()}">
+                <td colspan="7" class="text-center" style="padding:40px 20px; color:var(--ink-500);">
+                  <i class="fa-solid fa-gavel" style="font-size:2rem; color:var(--ink-300); margin-bottom:8px; display:block;"></i>
+                  <strong>No bids placed yet.</strong>
+                  <p class="text-xs text-muted" style="margin:4px 0 0;">Visit the marketplace to discover byproduct listings and submit purchase bids.</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

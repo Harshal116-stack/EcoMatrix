@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: head('Requirement Board')}"></th:block>
+</head>
+<body data-role="company">
+<div class="app-shell">
+  <div th:replace="~{fragments/layout :: sidebarCompany('requirements')}"></div>
+  <div class="main-col">
+    <div th:replace="~{fragments/layout :: topbar('Requirement Board','Company',@{/company/notifications},@{/company/profile})}"></div>
+    <div class="page-body">
+      
+      <!-- Page Header -->
+      <div class="page-head">
+        <div>
+          <span class="eyebrow"><i class="fa-solid fa-clipboard-list"></i> Industrial Demand</span>
+          <h2 style="margin:2px 0;">Procurement Requirement Board</h2>
+          <p class="text-sm text-muted" style="margin:0;">Post your monthly or standing agro-residue demands so regional farmers can supply directly.</p>
+        </div>
+      </div>
+
+      <div class="grid" style="grid-template-columns:1.3fr 1fr; gap:24px; align-items:start;">
+        
+        <!-- Requirements Feed -->
+        <div>
+          <h4 style="margin:0 0 16px;"><i class="fa-solid fa-bullhorn text-warning"></i> Open Sourcing Notices</h4>
+          
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div class="card card-tight" th:each="r : ${requirements}" style="border-left:4px solid var(--role-accent); background:rgba(255,255,255,0.85);">
+              <div class="flex justify-between items-center" style="margin-bottom:8px;">
+                <span class="badge badge-green" style="font-size:.8rem;" th:text="${r.product}">Rice Husk</span>
+                <span class="badge badge-amber" style="font-size:.8rem; font-weight:800;" th:text="'Target: ' + ${r.budget}">₹9/kg</span>
+              </div>
+              
+              <div class="flex items-center gap-2" style="margin-bottom:8px;">
+                <span class="avatar avatar-sm" style="width:28px; height:28px; font-size:.7rem; background:#1E7A6F;">C</span>
+                <strong style="color:var(--forest-900);" th:text="${r.company.fullName}">Company Name</strong>
+                <span class="text-xs text-muted">&bull; <span th:text="${r.company.industryType != null ? r.company.industryType : 'Corporate'}">Biofuel</span></span>
+              </div>
+
+              <div class="product-meta" style="margin-bottom:10px;">
+                <span><i class="fa-solid fa-weight-hanging text-leaf"></i> Demand: <strong th:text="${r.quantity}">3,000 kg</strong></span>
+                <span><i class="fa-solid fa-location-dot text-danger"></i> <span th:text="${r.location}">Nashik, MH</span></span>
+                <span th:if="${r.deliveryDate != null}"><i class="fa-solid fa-calendar"></i> By <span th:text="${#temporals.format(r.deliveryDate, 'dd MMM yyyy')}">Date</span></span>
+              </div>
+
+              <p class="text-xs text-muted" style="margin:0; line-height:1.4;" th:if="${r.notes != null and !r.notes.isBlank()}" th:text="${r.notes}">Notes</p>
+            </div>
+
+            <div class="empty-state" th:if="${requirements.isEmpty()}">
+              <i class="fa-solid fa-clipboard" style="font-size:2rem; color:var(--ink-300); margin-bottom:8px; display:block;"></i>
+              <strong>No open requirements posted yet.</strong>
+              <p class="text-xs text-muted" style="margin:4px 0 0;">Use the form to publish your factory's biomass sourcing requirement.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post Requirement Form -->
+        <div class="card" style="position:sticky; top:90px;">
+          <h4 style="margin:0 0 4px;"><i class="fa-solid fa-pen-to-square text-leaf"></i> Post Sourcing Demand</h4>
+          <p class="text-xs text-muted" style="margin-bottom:18px;">Farmers in your target district will receive notifications matching your demand.</p>
+
+          <form th:action="@{/company/requirement-board}" method="post">
+            <div class="field">
+              <label>Crop Residue Required</label>
+              <select class="input" name="product" required>
+                <option value="Rice Straw">Rice Straw</option>
+                <option value="Rice Husk">Rice Husk</option>
+                <option value="Sugarcane Bagasse">Sugarcane Bagasse</option>
+                <option value="Wheat Straw">Wheat Straw</option>
+                <option value="Cotton Stalks">Cotton Stalks</option>
+                <option value="Coconut Shell">Coconut Shell</option>
+              </select>
+            </div>
+
+            <div class="grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="field">
+                <label>Target Volume (kg / MT)</label>
+                <input class="input" name="quantity" placeholder="e.g. 10 MT" required/>
+              </div>
+              <div class="field">
+                <label>Budget / Max Rate</label>
+                <input class="input" name="budget" placeholder="e.g. ₹8.5/kg" required/>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Plant / Delivery District</label>
+              <input class="input" name="location" placeholder="e.g. Nashik, Maharashtra" required/>
+            </div>
+
+            <div class="field">
+              <label>Required Delivery By Date</label>
+              <input class="input" type="date" name="deliveryDate"/>
+            </div>
+
+            <div class="field">
+              <label>Moisture & Quality Specifications</label>
+              <textarea class="input" rows="2" name="notes" placeholder="e.g. Moisture below 14%, baled and loaded on truck..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+              Publish Requirement <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
