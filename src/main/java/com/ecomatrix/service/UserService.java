@@ -15,6 +15,9 @@ public class UserService {
     }
 
     public User register(String fullName, String email, String rawPassword, String phone, Role role) {
+        if (role == Role.ADMIN) {
+            throw new IllegalArgumentException("Registration as ADMIN is strictly prohibited. The system has a single predetermined administrator.");
+        }
         User user = new User(fullName, email, passwordEncoder.encode(rawPassword), role);
         user.setPhone(phone);
         return userRepository.save(user);

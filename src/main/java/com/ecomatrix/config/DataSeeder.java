@@ -40,17 +40,32 @@ public class DataSeeder implements CommandLineRunner {
             platformSettingsRepository.save(new PlatformSettings());
         }
         if (userRepository.count() > 0) {
+            // Enforce single predetermined admin: ensure only admin@ecomatrix.demo is ADMIN
+            boolean adminExists = false;
             for (User u : userRepository.findAll()) {
+                if ("admin@ecomatrix.demo".equalsIgnoreCase(u.getEmail())) {
+                    u.setRole(Role.ADMIN);
+                    adminExists = true;
+                } else if (u.getRole() == Role.ADMIN) {
+                    // Downgrade any unauthorized admin registrations
+                    u.setRole(Role.COMPANY);
+                }
                 if (u.getLatitude() == null || u.getLongitude() == null) {
                     u.setLatitude(u.getLatitudeOrDefault());
                     u.setLongitude(u.getLongitudeOrDefault());
-                    if (u.getBio() == null && u.getRole() == Role.FARMER) {
-                        u.setBio("Sustainable agri-residue producer committed to zero-burning practices.");
-                    } else if (u.getBio() == null && u.getRole() == Role.COMPANY) {
-                        u.setBio("Circular economy buyer procuring biomass for clean energy and green packaging.");
-                    }
-                    userRepository.save(u);
                 }
+                if (u.getBio() == null && u.getRole() == Role.FARMER) {
+                    u.setBio("Sustainable agri-residue producer committed to zero-burning practices.");
+                } else if (u.getBio() == null && u.getRole() == Role.COMPANY) {
+                    u.setBio("Circular economy buyer procuring biomass for clean energy and green packaging.");
+                }
+                userRepository.save(u);
+            }
+            if (!adminExists) {
+                User admin = new User("System Administrator", "admin@ecomatrix.demo", passwordEncoder.encode("password123"), Role.ADMIN);
+                admin.setLocation("Kalyan, Maharashtra");
+                admin.setLatitude(19.2403); admin.setLongitude(73.1305);
+                userRepository.save(admin);
             }
             for (Product p : productRepository.findAll()) {
                 if (p.getLatitude() == null || p.getLongitude() == null) {
@@ -94,7 +109,7 @@ public class DataSeeder implements CommandLineRunner {
         ecoPack.setBio("Biodegradable packaging manufacturer converting sugarcane bagasse into molded tableware.");
         userRepository.save(ecoPack);
 
-        User admin = new User("Admin User", "admin@ecomatrix.demo", pwd, Role.ADMIN);
+        User admin = new User("System Administrator", "admin@ecomatrix.demo", pwd, Role.ADMIN);
         admin.setLocation("Kalyan, Maharashtra");
         admin.setLatitude(19.2403); admin.setLongitude(73.1305);
         userRepository.save(admin);

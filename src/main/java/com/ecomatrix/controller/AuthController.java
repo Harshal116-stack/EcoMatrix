@@ -26,8 +26,21 @@ public class AuthController {
         if (form.getEmail() != null && userService.emailTaken(form.getEmail())) {
             result.rejectValue("email", "duplicate", "An account with this email already exists");
         }
+        if (form.getRole() != null && form.getRole().trim().equalsIgnoreCase("ADMIN")) {
+            result.rejectValue("role", "forbidden", "Administrative registration is strictly prohibited.");
+        }
         if (result.hasErrors()) { return "register"; }
-        Role role = Role.valueOf(form.getRole().toUpperCase());
+        Role role;
+        try {
+            role = Role.valueOf(form.getRole().toUpperCase());
+        } catch (Exception e) {
+            result.rejectValue("role", "invalid", "Invalid role selected.");
+            return "register";
+        }
+        if (role == Role.ADMIN) {
+            result.rejectValue("role", "forbidden", "Administrative registration is strictly prohibited.");
+            return "register";
+        }
         userService.register(form.getFullName(), form.getEmail(), form.getPassword(), form.getPhone(), role);
         return "redirect:/login?registered=true";
     }
