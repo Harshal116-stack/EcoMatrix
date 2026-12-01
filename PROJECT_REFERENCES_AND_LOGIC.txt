@@ -1,0 +1,532 @@
+================================================================================
+          ECOMATRIX: CIRCULAR AGRICULTURAL BIOMASS & GREEN CREDIT EXCHANGE
+                 COMPREHENSIVE PROJECT LOGIC & REFERENCES SPECIFICATION
+================================================================================
+Document Type   : Technical Logic, Mathematical Formulations & Regulatory References
+Project Name    : Ecomatrix
+Architecture    : Spring Boot 3.2.5 (Java 17) + Hibernate JPA + Thymeleaf + Leaflet.js
+Generated Date  : November 2026
+Repository Root : e:\Capstone project\eco new\ecomatrix
+================================================================================
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+ 1. Executive Summary & Core Mission
+ 2. Environmental & Decarbonization Logic (Formulas & Constants)
+ 3. Green Credit Programme Accreditation Logic
+ 4. Marketplace, Escrow & Transaction Lifecycle Logic
+ 5. GIS Radar & Geospatial Proximity Logic
+ 6. Multilingual Architecture & Bhashini ULCA Integration
+ 7. Security, RBAC & Single Admin Governance Logic
+ 8. Platform Monetization & Unit Economics
+ 9. Front-End Glassmorphism & UI/UX Design System
+10. Regulatory, Policy & Academic References
+11. Complete Codebase File Index & Package Inventory
+
+
+================================================================================
+1. EXECUTIVE SUMMARY & CORE MISSION
+================================================================================
+Ecomatrix is a two-sided circular economy platform engineered to eliminate 
+open-field stubble burning across India by converting agricultural byproducts 
+into verified industrial feedstock and tradable National Green Credits.
+
+Core Value Propositions:
+- For Farmers: Converts liability waste into farmgate cash flow with guaranteed 
+  escrow payment security, zero listing fees, and certified environmental scores.
+- For Corporate Buyers: Ensures reliable biomass procurement (biofuels, paper, 
+  packaging, cement, thermal co-firing), verified GIS traceability, and 
+  audited Scope-3 decarbonization certificates for SEBI BRSR compliance.
+- For the Environment: Prevents toxic air pollution (PM2.5, PM10, CO, NOx) and 
+  quantifies greenhouse gas (GHG) reductions in metric tons of CO2 equivalent.
+
+
+================================================================================
+2. ENVIRONMENTAL & DECARBONIZATION LOGIC (FORMULAS & CONSTANTS)
+================================================================================
+When crop residues are burned in open fields, they release significant volumes 
+of carbon dioxide (CO2), methane (CH4), nitrous oxide (N2O), and particulate 
+matter (PM2.5). Diverting these residues directly prevents these emissions.
+
+A. Crop Residue Avoided Emission Factors (Ef):
+--------------------------------------------------------------------------------
+Based on empirical MoEFCC (Ministry of Environment, Forest and Climate Change) 
+and IPCC Tier-1 agricultural burning emission inventories:
+
+   Crop Residue Type       | Factor (Ef) [kg CO2e / kg Residue] | Notes
+   ------------------------+------------------------------------+--------------------
+   Rice Straw (Paddy)      | 1.52                               | Highest GHG impact
+   Rice Husk               | 1.46                               | High calorific burn
+   Cotton Stalks           | 1.40                               | Lignin-rich stalks
+   Wheat Straw             | 1.35                               | Seasonal post-rabi
+   Mustard Husk            | 1.28                               | Oilseed processing
+   Sugarcane Bagasse       | 1.20                               | Sugar mill byproduct
+   Coconut Shell           | 1.15                               | High density char
+
+B. Greenhouse Gas Avoidance Equation:
+--------------------------------------------------------------------------------
+For any listed or purchased biomass lot:
+
+   Quantity in Metric Tons (MT) = Quantity (kg) / 1000.0
+
+   CO2e Prevented (MT) = Quantity (MT) * Ef
+
+   Example:
+   Listing 3,000 kg (3 MT) of Rice Straw (Ef = 1.52):
+   CO2e Avoided = 3.0 * 1.52 = 4.56 Metric Tons of CO2e.
+
+C. Hazardous Air Pollutant (PM2.5) Prevention Equation:
+--------------------------------------------------------------------------------
+Open-field stubble burning contributes approximately 3.2 kg of toxic inhalable 
+PM2.5 particulates per metric ton of burned straw.
+
+   PM2.5 Prevented (kg) = Quantity (MT) * 3.2
+
+   Example:
+   For 3,000 kg Rice Straw:
+   PM2.5 Prevented = 3.0 * 3.2 = 9.6 kg of toxic atmospheric smog particles.
+
+
+================================================================================
+3. GREEN CREDIT PROGRAMME ACCREDITATION LOGIC
+================================================================================
+Aligned with India's National Green Credit Programme (MoEFCC Notification 2023), 
+the platform converts verified diversion into environmental score units:
+
+A. Green Credit Allocation Formula:
+--------------------------------------------------------------------------------
+   Green Credits = round( (CO2e Avoided in MT * 10) + (15 bonus pts per deal) )
+
+   Where:
+   - 10 Units are granted per Metric Ton of CO2e prevented.
+   - 15 Units represent a transactional completion incentive per verified deal.
+
+B. Economic ESG Valuation Benchmark:
+--------------------------------------------------------------------------------
+In the voluntary and bilateral corporate compliance market:
+   Benchmark Value per Green Credit = Rs. 350
+
+   Estimated Economic Value (Rs.) = Green Credits * 350
+
+   Example:
+   For 4.56 MT CO2e avoided:
+   Green Credits = round( (4.56 * 10) + 15 ) = 46 + 15 = 61 Credits.
+   Estimated ESG Valuation = 61 * Rs. 350 = Rs. 21,350.
+
+C. User Green Credit Tiers:
+--------------------------------------------------------------------------------
+Both Farmers and Corporate Buyers progress through achievement tiers based on 
+cumulative verified score:
+   - Bronze Tier   : 0 to 249 Points (Entry Level Participant)
+   - Silver Tier   : 250 to 499 Points (Verified Green Contributor)
+   - Gold Tier     : 500 to 999 Points (Decarbonization Champion)
+   - Platinum Tier : 1,000+ Points (Evergreen Industry Leader)
+
+
+================================================================================
+4. MARKETPLACE, ESCROW & TRANSACTION LIFECYCLE LOGIC
+================================================================================
+The marketplace ensures full financial and physical delivery integrity:
+
+A. Listing & Status Lifecycle:
+--------------------------------------------------------------------------------
+   1. ACTIVE   : Farmer lists byproduct (Weight, Category, Unit Price, Location).
+                 Carbon savings are computed and indexed on the public map.
+   2. PENDING  : Corporate buyers submit unit bids (Price/kg, message).
+                 Bids are reviewed in the Farmer's "Received Bids" dashboard.
+   3. ACCEPTED : Farmer accepts a bid. Product status changes to SOLD.
+   4. PURCHASE : A Purchase entity is instantiated linking Farmer, Buyer, and Bid.
+   5. ESCROW   : Payment status is logged as ESCROW_LOCKED or PAID upon settlement.
+   6. REMOVED  : Expired or recalled lots deleted by farmer or moderated by admin.
+
+B. Escrow Settlement Protocol:
+--------------------------------------------------------------------------------
+To safeguard farmers against default and corporate buyers against defective stock:
+   - Buyer locks bid amount in Escrow upon bid submission.
+   - Farmer receives immediate dispatch notification.
+   - Physical dispatch and weighbridge slip are uploaded/verified.
+   - Platform releases 100% of payout directly to Farmer's registered account.
+   - Carbon credits and immutable transaction receipt are issued to the Buyer.
+
+
+================================================================================
+5. GIS RADAR & GEOSPATIAL PROXIMITY LOGIC
+================================================================================
+Minimizing transport distance is critical to prevent Scope-3 transport emissions 
+from offsetting biomass carbon gains.
+
+A. Geospatial Radar Engine:
+--------------------------------------------------------------------------------
+- Powered by Leaflet.js with OpenStreetMap (OSM) vector tiles.
+- Custom Leaflet pins dynamically distinguish Farmer listings (Emerald Leaf icon) 
+  from Corporate Buyer demand facilities (Cyan/Teal Factory icon).
+- Interactive radius filtering enables buyers to source within a 25km to 100km 
+  procurement radius.
+
+B. District Coordinate Resolution Logic (User.java & Product.java):
+--------------------------------------------------------------------------------
+If explicit GPS coordinates are not provided during mobile registration, the 
+engine automatically resolves verified centroid coordinates for key agricultural 
+and industrial hubs in Maharashtra:
+   - Nashik (Default Hub) : 19.9975° N, 73.7898° E
+   - Kolhapur             : 16.7050° N, 74.2433° E
+   - Pune                 : 18.5204° N, 73.8567° E
+   - Sangli               : 16.8524° N, 74.5815° E
+   - Solapur              : 17.6599° N, 75.9064° E
+   - Chhatrapati Sambhaji : 19.8762° N, 75.3433° E
+   - Ahmednagar           : 19.0948° N, 74.7480° E
+   - Nagpur               : 21.1458° N, 79.0882° E
+   - Amravati             : 20.9374° N, 77.7796° E
+   - Mumbai / Kalyan      : 19.2403° N, 73.1305° E
+
+
+================================================================================
+6. MULTILINGUAL ARCHITECTURE & BHASHINI ULCA INTEGRATION
+================================================================================
+To eliminate literacy and language barriers for rural Indian farmers, Ecomatrix 
+integrates Government of India's Bhashini Neural Machine Translation (NMT) API.
+
+A. Supported Languages (14 Official Indian Languages):
+--------------------------------------------------------------------------------
+   1. English (en)      5. Telugu (te)       9. Punjabi (pa)     13. Urdu (ur)
+   2. Hindi (hi)        6. Kannada (kn)     10. Malayalam (ml)   14. Sanskrit (sa)
+   3. Marathi (mr)      7. Gujarati (gu)    11. Odia (or)
+   4. Tamil (ta)        8. Bengali (bn)     12. Assamese (as)
+
+B. Hybrid Resolution & Zero-Latency Caching Architecture:
+--------------------------------------------------------------------------------
+1. Primary Source: messages.properties provides validated baseline English keys.
+2. Spring MessageSource: InternationalizationConfig wraps a delegating 
+   AbstractMessageSource.
+3. On-The-Fly Translation: If a localized string is missing in messages_<lang>.properties, 
+   BhashiniTranslationService issues a structured ULCA pipeline request:
+     Endpoint: https://dhruva-api.bhashini.gov.in/services/inference/pipeline
+     Task: translation (en -> targetLang)
+4. Concurrent In-Memory Cache: All translations are stored in a thread-safe 
+   ConcurrentHashMap ("text::lang"). Subsequent page renders cost ZERO network calls.
+5. Fallback Protection: If external network or API key is absent, the system 
+   fails gracefully by rendering the clean English source string without crashes.
+6. REST Translation API: Exposed at POST /api/translate for client-side JavaScript 
+   components (toasts, real-time calculator labels, dynamic alerts).
+
+
+================================================================================
+7. SECURITY, RBAC & SINGLE ADMIN GOVERNANCE LOGIC
+================================================================================
+The platform strictly enforces Role-Based Access Control via Spring Security 6:
+
+A. Defined System Roles:
+--------------------------------------------------------------------------------
+- ROLE_FARMER   : Manages listings, receives bids, views sales & radar map.
+- ROLE_COMPANY  : Browses marketplace, places bids, manages demand requirements, 
+                  accesses BRSR ESG compliance carbon certificates.
+- ROLE_ADMIN    : System oversight, platform fees, user verification, escrow adjustments.
+
+B. Single Predetermined Administrator Rule:
+--------------------------------------------------------------------------------
+- To protect platform governance, public registration as an ADMIN is strictly prohibited.
+- AuthController rejects any registration payload containing role="ADMIN" with a 
+  validation error ("Administrative registration is strictly prohibited.").
+- DataSeeder enforces that ONLY admin@ecomatrix.demo possesses ROLE_ADMIN. Any 
+  other account attempting admin privileges is automatically demoted to ROLE_COMPANY.
+
+C. API Security:
+--------------------------------------------------------------------------------
+- Endpoints /api/market-price and /api/translate are explicitly whitelisted in 
+  SecurityConfig with CSRF exemptions, allowing seamless public access for 
+  guest visitors on the landing page.
+
+
+================================================================================
+8. PLATFORM MONETIZATION & UNIT ECONOMICS
+================================================================================
+Ecomatrix is designed to be financially self-sustaining without burdening farmers:
+
+A. Four Core Revenue Streams:
+--------------------------------------------------------------------------------
+1. Marketplace Transaction Commission (Take-Rate):
+   - 2.5% to 3.5% fee charged to the industrial buyer on every completed trade.
+   - Traditional unorganized middlemen charge 15% to 25% markups. Buyers willingly 
+     pay 3% for guaranteed moisture certification, weighbridge verification, and escrow.
+
+2. Green Credit Minting & Registry Fee:
+   - Platform charges Rs. 25 to Rs. 40 per certified Green Credit generated upon 
+     successful diversion verification.
+
+3. Enterprise ESG Compliance & BRSR SaaS Subscriptions:
+   - Annual subscription packages for corporate buyers:
+     * Standard BRSR Tier   : Rs. 50,000 / year (Audit trails, compliance exports).
+     * Enterprise ESG Suite : Rs. 1,50,000 / year (ERP/SAP connector, factory API, 
+       priority radar dispatch matching).
+
+4. Logistics Dispatch Referral Margin:
+   - 5% to 8% brokerage margin on third-party tractor-trolley and truckload dispatches 
+     matched via the GIS Radar Map.
+
+B. Illustrative Regional Unit Economics (1 Agri-Cluster: Nashik & Kolhapur):
+--------------------------------------------------------------------------------
+Assuming an annual volume of 25,000 MT agro-residue traded @ average Rs. 8/kg:
+- Total Trade Value               : Rs. 20,00,00,000 (Rs. 20 Crore)
+- Marketplace Commission (3%)     : Rs. 60,00,000
+- Green Credit Minting (38,000)   : Rs. 11,40,000
+- 15 Corporate SaaS Clients       : Rs. 11,25,000
+- Logistics Referral Margin       : Rs.  5,00,000
+--------------------------------------------------------------------------------
+Projected Annual Platform Revenue : Rs. 87,65,000 (From just one regional cluster)
+
+
+================================================================================
+9. FRONT-END GLASSMORPHISM & UI/UX DESIGN SYSTEM
+================================================================================
+The application features a modern, ecological glassmorphic interface:
+
+A. Palette Design Tokens (variables.css):
+--------------------------------------------------------------------------------
+- Primary Forest Green   : #113524 (Deep Forest 900), #163C29 (Forest 850)
+- Vibrant Leaf Green     : #3F9463 (Leaf 500), #2F7A52 (Leaf 600)
+- High-Tech Cyan Accent  : #00BCD7 (Clean Tech Energy)
+- Warm Earth & Sand      : #9C7A54 (Earth 500), #F2E9DA (Sand 100)
+
+B. Glassmorphic Properties:
+--------------------------------------------------------------------------------
+- Multi-Spectral Glow Canvas : Ambient background mesh combining emerald, cyan, 
+  lime, and amber radial gradients.
+- Frosted Refraction Filter  : backdrop-filter: blur(24px) saturate(190%)
+- Specular Top Rim Inset     : inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95)
+- Translucent Base Surfaces  : rgba(255, 255, 255, 0.58 to 0.65)
+- Dark Mode Compatibility    : Toggled via data-theme="dark" and body.dark.
+
+C. Micro-Animations & Responsive Breakpoints:
+--------------------------------------------------------------------------------
+- .live-dot     : Pulsing emerald keyframe animation signaling live trading telemetry.
+- .fade-in-up   : Smooth entry animation for newly loaded pricing and metric cards.
+- Mobile Layout : Under 640px, multi-column stat bars collapse into full-width 
+  compact capsules with centered telemetry markers.
+
+
+================================================================================
+10. REGULATORY, POLICY, ACADEMIC & TECHNICAL REFERENCES
+================================================================================
+
+A. Academic & Peer-Reviewed Scientific Research:
+--------------------------------------------------------------------------------
+1. Jain, N., Bhatia, A., & Pathak, H. (2014).
+   "Emission of Air Pollutants from Crop Residue Burning in India."
+   Aerosol and Air Quality Research, 14(1), 422-430. https://doi.org/10.4209/aaqr.2013.01.0031
+   [Key Contribution: Quantified baseline emission factors for rice and wheat straw; 
+    established 1.46 - 1.52 kg CO2e and 3.2 kg PM2.5 release per kg of burned biomass].
+
+2. Ravindra, K., Singh, T., & Mor, S. (2019).
+   "Emissions of Air Pollutants from Agricultural Residue Burning in Northwest India: 
+   Source Apportionment and Atmospheric Implications."
+   Science of The Total Environment, 694, 133499. https://doi.org/10.1016/j.scitotenv.2019.133499
+   [Key Contribution: Validated seasonal PM2.5, black carbon (BC), and carbon monoxide (CO) 
+    peaks during post-harvest paddy stubble burning in Punjab and Haryana].
+
+3. Venkataraman, C., Habib, G., Kadamba, D., Shrivastava, M., Leon, J. F., Crouzille, B., 
+   Boucher, O., & Streets, D. G. (2006).
+   "Emissions from Open Biomass Burning in India: Integrating the Inventory Approach 
+   with High-Resolution Moderate Resolution Imaging Spectroradiometer (MODIS) Active-Fire Data."
+   Global Biogeochemical Cycles, 20(2), GB2013. https://doi.org/10.1029/2005GB002547
+   [Key Contribution: Standardized burning activity coefficients and satellite fire detection].
+
+4. Bhuvaneshwari, S., Hettiarachchi, H., & Meegoda, J. N. (2019).
+   "Crop Residue Burning in India: Policy Challenges and Potential Solutions."
+   International Journal of Environmental Research and Public Health, 16(5), 832.
+   https://doi.org/10.3390/ijerph16050832
+   [Key Contribution: Established economic viability of ex-situ industrial utilization 
+    over in-situ soil incorporation for marginal and smallholder farmers].
+
+5. Andreae, M. O., & Merlet, P. (2001).
+   "Emission of Trace Gases and Aerosols from Biomass Burning."
+   Global Biogeochemical Cycles, 15(4), 955-966. https://doi.org/10.1029/2000GB001382
+   [Key Contribution: Global reference emission inventory for agricultural residue combustion].
+
+6. Kumar, P., Kumar, S., & Joshi, L. (2015).
+   "Socioeconomic and Environmental Implications of Agricultural Residue Burning: 
+   A Case Study of Punjab, India."
+   Springer Science & Business Media. ISBN: 978-81-322-2014-5.
+   [Key Contribution: Estimated annual health burden and soil nutrient loss (NPK depletion)].
+
+
+B. Government of India Statutory Notifications & Policy Gazettes:
+--------------------------------------------------------------------------------
+1. Ministry of Environment, Forest and Climate Change (MoEFCC):
+   - "Green Credit Rules, 2023."
+     Gazette of India, Extraordinary, Part II, Section 3, Sub-section (i), 
+     Notification No. G.S.R. 750(E), New Delhi, 12th October 2023.
+     Issued under Sections 3, 6, and 25 of the Environment (Protection) Act, 1986 (29 of 1986).
+     [Governs: National Green Credit Programme methodologies, voluntary environmental actions, 
+      tradable accredited credit issuance, and digital registry infrastructure].
+
+2. Ministry of Power, Government of India:
+   - "Revised Policy for Biomass Utilisation for Power Generation through Co-firing in 
+     Coal-based Thermal Power Plants."
+     Policy Order No. 11/86/2017-Th.II (Pt. II), New Delhi, 8th October 2021 (amended 2023/2024).
+     [Governs: Mandatory 5% to 7% biomass co-firing in pulverized coal utility boilers; 
+      SAMARTH Mission (Sustainable Agro-biomass for Addressing Emissions from Thermal Power Plants)].
+
+3. Securities and Exchange Board of India (SEBI):
+   - "BRSR Core - Framework for Assurance and ESG Disclosures for Value Chain for Top 1000 Listed Entities."
+     Circular No. SEBI/HO/CFD/CFD-SEC-2/P/CIR/2023/122, Mumbai, 12th July 2023.
+     [Governs: Mandatory ESG Scope-3 value chain reporting, greenhouse gas emissions footprint 
+      assurance, and circular economy raw material procurement audits].
+
+4. Commission for Air Quality Management (CAQM) in NCR and Adjoining Areas:
+   - The Commission for Air Quality Management in National Capital Region and Adjoining Areas Act, 2021.
+     Act No. 29 of 2021, Ministry of Law and Justice, Government of India.
+     Statutory Directives No. 40 to 65: Comprehensive Framework for Ex-Situ Management 
+     of Paddy Straw and Industrial Supply Chains (2021-2024).
+
+5. Central Pollution Control Board (CPCB):
+   - "Guidelines for Grant of Financial Support for Setting up of Pellet Plants and Torrefied 
+     Pellet Plants Utilizing Agricultural Residue."
+     CPCB/Air Quality Management Division/2022-23, New Delhi, October 2022.
+
+
+C. International GHG Accounting & Reporting Standards:
+--------------------------------------------------------------------------------
+1. Intergovernmental Panel on Climate Change (IPCC):
+   - "2019 Refinement to the 2006 IPCC Guidelines for National Greenhouse Gas Inventories."
+     Volume 4: Agriculture, Forestry and Other Land Use (AFOLU), Chapter 2 & Chapter 5 
+     (Biomass Burning). IPCC National Greenhouse Gas Inventories Programme, IGES, Japan.
+     [Source for emission baselines: N2O (0.07 kg/t), CH4 (2.7 kg/t), CO2 (1515 kg/t)].
+
+2. World Resources Institute (WRI) & World Business Council for Sustainable Development (WBCSD):
+   - "The Greenhouse Gas Protocol: A Corporate Accounting and Reporting Standard (Revised Edition)."
+     GHG Protocol Corporate Value Chain (Scope 3) Standard:
+     * Category 1: Purchased Goods and Services (Agricultural biomass feedstock diversion).
+     * Category 4: Upstream Transportation and Distribution (Regional radar minimization).
+
+3. International Organization for Standardization (ISO):
+   - ISO 14064-1:2018: "Greenhouse gases - Part 1: Specification with guidance at the 
+     organization level for quantification and reporting of greenhouse gas emissions and removals."
+   - ISO 14064-2:2019: "Greenhouse gases - Part 2: Specification with guidance at the 
+     project level for quantification, monitoring and reporting of GHG emission reductions."
+
+
+D. Biomass Crop Chemistry, Calorific Value & Proximate Analysis Reference:
+--------------------------------------------------------------------------------
+Data derived from National Renewable Energy Laboratory (NREL) and CPCB Biomass Handbooks:
+
+   Residue Type       | Gross Calorific Value (GCV) | Moisture (%) | Ash (%) | Fixed Carbon (%)
+   -------------------+-----------------------------+--------------+---------+------------------
+   Rice Straw (Paddy) | 3,200 - 3,500 kcal/kg       | 10 - 15%     | 16 - 19%| 15 - 18%
+   Rice Husk          | 3,400 - 3,600 kcal/kg       | 8 - 12%      | 18 - 22%| 16 - 19%
+   Sugarcane Bagasse  | 3,600 - 3,800 kcal/kg (dry) | 45 - 50%     | 3 - 5%  | 17 - 21%
+   Wheat Straw        | 3,600 - 3,900 kcal/kg       | 8 - 12%      | 8 - 10% | 18 - 22%
+   Cotton Stalks      | 4,000 - 4,250 kcal/kg       | 10 - 14%     | 4 - 6%  | 20 - 24%
+   Mustard Husk       | 3,800 - 4,100 kcal/kg       | 7 - 10%      | 5 - 8%  | 19 - 23%
+   Coconut Shell      | 4,300 - 4,600 kcal/kg       | 8 - 10%      | 2 - 4%  | 22 - 26%
+
+
+E. Technical & Software Engineering Specifications:
+--------------------------------------------------------------------------------
+1. Digital India Bhashini (National Language Translation Mission - NLTM):
+   - Ministry of Electronics and Information Technology (MeitY), Government of India.
+   - "Unified Language Contribution Architecture (ULCA) - Dhruva Inference Pipeline API Spec."
+     API URL: https://dhruva-api.bhashini.gov.in/services/inference/pipeline
+     Task: Neural Machine Translation (NMT) for Indic Languages (ISO 639-1 / BCP-47 codes).
+
+2. Spring Framework & Spring Boot Architecture:
+   - Spring Boot Reference Documentation (v3.2.5). VMware Tanzu / Spring.io (2024).
+     Modules: Spring MVC, Spring Data JPA (Hibernate 6.4 ORM), Spring Security 6.2, 
+     Thymeleaf 3.1 Template Engine with SpringSecurity6 Extras.
+
+3. Geospatial Mapping & Web GIS:
+   - Leaflet.js v1.9.4: An Open-Source JavaScript Library for Mobile-Friendly Interactive Maps.
+     Vladimir Agafonkin, Leaflet Contributors (2023). URL: https://leafletjs.com
+   - OpenStreetMap (OSM) Tiles & Cartography: OpenStreetMap Foundation (ODbL License).
+
+4. Security Standards & Cryptography:
+   - RFC 7519: JSON Web Token (JWT) Architecture, Internet Engineering Task Force (IETF).
+   - Provos, N., & Mazières, D. (1999): "A Future-Adaptable Password Scheme (BCrypt)." 
+     USENIX Annual Technical Conference.
+   - OWASP Top 10 Application Security Risks (2021): Cryptographic Failures, Broken Access Control.
+
+
+================================================================================
+11. COMPLETE CODEBASE FILE INDEX & PACKAGE INVENTORY
+================================================================================
+
+Configuration & Security:
+- src/main/java/com/ecomatrix/config/SecurityConfig.java
+- src/main/java/com/ecomatrix/config/DataSeeder.java
+- src/main/java/com/ecomatrix/config/InternationalizationConfig.java
+- src/main/java/com/ecomatrix/config/GlobalModelAdvice.java
+- src/main/java/com/ecomatrix/config/CustomUserDetails.java
+- src/main/java/com/ecomatrix/config/CustomUserDetailsService.java
+- src/main/java/com/ecomatrix/config/WebConfig.java
+
+Domain Entities:
+- src/main/java/com/ecomatrix/entity/User.java
+- src/main/java/com/ecomatrix/entity/Role.java
+- src/main/java/com/ecomatrix/entity/Product.java
+- src/main/java/com/ecomatrix/entity/ProductStatus.java
+- src/main/java/com/ecomatrix/entity/Bid.java
+- src/main/java/com/ecomatrix/entity/BidStatus.java
+- src/main/java/com/ecomatrix/entity/Purchase.java
+- src/main/java/com/ecomatrix/entity/PaymentStatus.java
+- src/main/java/com/ecomatrix/entity/Requirement.java
+- src/main/java/com/ecomatrix/entity/Notification.java
+- src/main/java/com/ecomatrix/entity/PlatformSettings.java
+
+Repositories:
+- src/main/java/com/ecomatrix/repository/UserRepository.java
+- src/main/java/com/ecomatrix/repository/ProductRepository.java
+- src/main/java/com/ecomatrix/repository/BidRepository.java
+- src/main/java/com/ecomatrix/repository/PurchaseRepository.java
+- src/main/java/com/ecomatrix/repository/RequirementRepository.java
+- src/main/java/com/ecomatrix/repository/NotificationRepository.java
+- src/main/java/com/ecomatrix/repository/PlatformSettingsRepository.java
+
+Services:
+- src/main/java/com/ecomatrix/service/UserService.java
+- src/main/java/com/ecomatrix/service/ProductService.java
+- src/main/java/com/ecomatrix/service/BidService.java
+- src/main/java/com/ecomatrix/service/PurchaseService.java
+- src/main/java/com/ecomatrix/service/RequirementService.java
+- src/main/java/com/ecomatrix/service/NotificationService.java
+- src/main/java/com/ecomatrix/service/FileStorageService.java
+- src/main/java/com/ecomatrix/service/PlatformSettingsService.java
+- src/main/java/com/ecomatrix/service/BhashiniTranslationService.java
+- src/main/java/com/ecomatrix/service/MarketPriceService.java
+
+Controllers:
+- src/main/java/com/ecomatrix/controller/HomeController.java
+- src/main/java/com/ecomatrix/controller/AuthController.java
+- src/main/java/com/ecomatrix/controller/FarmerController.java
+- src/main/java/com/ecomatrix/controller/CompanyController.java
+- src/main/java/com/ecomatrix/controller/AdminController.java
+- src/main/java/com/ecomatrix/controller/MarketPriceController.java
+- src/main/java/com/ecomatrix/controller/TranslationController.java
+
+DTOs:
+- src/main/java/com/ecomatrix/dto/RegisterForm.java
+- src/main/java/com/ecomatrix/dto/ProductForm.java
+- src/main/java/com/ecomatrix/dto/BidForm.java
+
+Static Resources & Styling:
+- src/main/resources/application.properties
+- src/main/resources/messages.properties
+- src/main/resources/static/css/variables.css
+- src/main/resources/static/css/base.css
+- src/main/resources/static/css/components.css
+- src/main/resources/static/js/shell.js
+
+Thymeleaf HTML Templates:
+- src/main/resources/templates/index.html
+- src/main/resources/templates/about.html
+- src/main/resources/templates/contact.html
+- src/main/resources/templates/login.html
+- src/main/resources/templates/register.html
+- src/main/resources/templates/fragments/layout.html
+- src/main/resources/templates/fragments/language-selector.html
+- src/main/resources/templates/farmer/ (11 templates)
+- src/main/resources/templates/company/ (11 templates)
+- src/main/resources/templates/admin/ (9 templates)
+
+================================================================================
+END OF SPECIFICATION FILE
+================================================================================

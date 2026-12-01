@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Language Selector Fragment
+  Usage: <th:block th:replace="fragments/language-selector :: langSelector"/>
+  Drops a compact pill selector into any header/topbar.
+  Supports all 14 official Bhashini languages.
+-->
+<div th:fragment="langSelector"
+     class="lang-selector-wrap"
+     title="Change Language / भाषा बदलें">
+
+  <!-- Globe icon + current locale label -->
+  <span class="lang-globe"><i class="fa-solid fa-earth-asia"></i></span>
+
+  <select class="lang-select" id="langSelect" aria-label="Select Language"
+          onchange="switchLanguage(this.value)">
+    <option value="en"  th:selected="${#locale.language == 'en'}">English</option>
+    <option value="hi"  th:selected="${#locale.language == 'hi'}">हिन्दी</option>
+    <option value="mr"  th:selected="${#locale.language == 'mr'}">मराठी</option>
+    <option value="ta"  th:selected="${#locale.language == 'ta'}">தமிழ்</option>
+    <option value="te"  th:selected="${#locale.language == 'te'}">తెలుగు</option>
+    <option value="kn"  th:selected="${#locale.language == 'kn'}">ಕನ್ನಡ</option>
+    <option value="gu"  th:selected="${#locale.language == 'gu'}">ગુજરાતી</option>
+    <option value="bn"  th:selected="${#locale.language == 'bn'}">বাংলা</option>
+    <option value="pa"  th:selected="${#locale.language == 'pa'}">ਪੰਜਾਬੀ</option>
+    <option value="ml"  th:selected="${#locale.language == 'ml'}">മലയാളം</option>
+    <option value="or"  th:selected="${#locale.language == 'or'}">ଓଡ଼ିଆ</option>
+    <option value="as"  th:selected="${#locale.language == 'as'}">অসমীয়া</option>
+    <option value="ur"  th:selected="${#locale.language == 'ur'}">اردو</option>
+    <option value="sa"  th:selected="${#locale.language == 'sa'}">संस्कृतम्</option>
+  </select>
+
+  <style>
+    .lang-selector-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.65);
+      backdrop-filter: var(--glass-blur, blur(14px));
+      border: 1px solid rgba(255,255,255,0.80);
+      border-radius: var(--r-pill, 999px);
+      padding: 5px 12px 5px 10px;
+      box-shadow: 0 2px 8px rgba(27,67,50,0.08);
+      transition: background 0.2s;
+    }
+    .lang-selector-wrap:hover {
+      background: rgba(255,255,255,0.88);
+    }
+    .lang-globe {
+      color: var(--leaf-500, #3F9463);
+      font-size: .9rem;
+    }
+    .lang-select {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--forest-900, #113524);
+      cursor: pointer;
+      max-width: 108px;
+    }
+    .lang-select:focus { outline: 2px solid var(--leaf-500, #3F9463); border-radius: 4px; }
+
+    /* RTL support for Urdu */
+    html[lang="ur"] body { direction: rtl; text-align: right; }
+  </style>
+
+  <script>
+    /**
+     * Append ?lang=xx to the current URL and reload.
+     * The LocaleChangeInterceptor picks it up and stores it in a cookie.
+     */
+    function switchLanguage(lang) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', lang);
+      window.location.href = url.toString();
+    }
+
+    /**
+     * Client-side Bhashini helper – translates dynamic strings (e.g. toast
+     * messages, JS-generated content) without a page reload.
+     *
+     * Usage:
+     *   const msg = await bhashiniTranslate("Your bid was accepted!", "hi");
+     *   showToast(msg);
+     */
+    async function bhashiniTranslate(text, targetLang) {
+      const lang = targetLang || document.getElementById('langSelect')?.value || 'en';
+      if (lang === 'en') return text;
+      try {
+        const res = await fetch('/api/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, targetLang: lang })
+        });
+        const data = await res.json();
+        return data.translated || text;
+      } catch (e) {
+        return text;
+      }
+    }
+
+    // Expose globally so any page script can use it
+    window.bhashiniTranslate = bhashiniTranslate;
+  </script>
+</div>
+
+</body>
+</html>

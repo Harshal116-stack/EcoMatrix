@@ -48,9 +48,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function applyTheme(isDark) {
     if (isDark) {
       document.body.classList.add('dark');
+      document.documentElement.setAttribute('data-theme', 'dark');
       if (themeBtn) themeBtn.innerHTML = '<i class="fa-solid fa-sun" style="color:#F1C40F;"></i>';
     } else {
       document.body.classList.remove('dark');
+      document.documentElement.removeAttribute('data-theme');
       if (themeBtn) themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
     }
   }

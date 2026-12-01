@@ -42,7 +42,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/about", "/contact", "/register", "/login",
-                                  "/css/**", "/js/**", "/images/**", "/uploads/**", "/h2-console/**").permitAll()
+                                  "/css/**", "/js/**", "/images/**", "/uploads/**", "/h2-console/**", "/api/**").permitAll()
                 .requestMatchers("/farmer/**").hasRole("FARMER")
                 .requestMatchers("/company/**").hasRole("COMPANY")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -61,7 +61,7 @@ public class SecurityConfig {
                 .permitAll()
             )
             .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"));
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**", "/api/**"));
 
         return http.build();
     }

@@ -21,24 +21,27 @@
   /* Text & Ink Typography Hierarchy */
   --ink-900:#0F1D15; --ink-800:#1E3326; --ink-700:#334A3C; --ink-500:#587163; --ink-400:#7D9486; --ink-300:#A3B8AC; --ink-on-dark:#F3FBF6;
 
-  /* App Background Canvas */
-  --bg-app: radial-gradient(1200px 900px at 85% -10%, #E3F5EA 0%, transparent 60%),
-            radial-gradient(1000px 800px at -10% 110%, #F5ECDD 0%, transparent 55%),
-            linear-gradient(180deg, #FAF8F4 0%, #F2F7F3 100%);
+  /* App Background Canvas - Luminous Glassmorphic Ambient Mesh */
+  --bg-app: radial-gradient(900px 700px at 88% -5%, rgba(63, 148, 99, 0.25) 0%, transparent 60%),
+            radial-gradient(850px 650px at -5% 30%, rgba(0, 188, 215, 0.18) 0%, transparent 60%),
+            radial-gradient(1000px 800px at 90% 70%, rgba(149, 202, 88, 0.22) 0%, transparent 65%),
+            radial-gradient(900px 750px at 5% 95%, rgba(201, 168, 118, 0.24) 0%, transparent 65%),
+            radial-gradient(750px 550px at 50% 45%, rgba(47, 122, 82, 0.12) 0%, transparent 70%),
+            linear-gradient(165deg, #F8FAF8 0%, #EEF6F0 45%, #FAF7F1 100%);
             
-  /* Modern Glass Surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.55);
-  --glass-bg-strong: rgba(255, 255, 255, 0.90);
-  --glass-border: rgba(255, 255, 255, 0.75);
-  --glass-border-subtle: rgba(27, 67, 50, 0.08);
-  --glass-border-glow: rgba(63, 148, 99, 0.22);
+  /* Modern Glass Surfaces (Apple & Fluent Style Frosted Glass) */
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.38);
+  --glass-bg-strong: rgba(255, 255, 255, 0.76);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-border-subtle: rgba(27, 67, 50, 0.10);
+  --glass-border-glow: rgba(63, 148, 99, 0.35);
   
-  /* Elevation Shadows */
-  --glass-shadow: 0 10px 30px -5px rgba(22, 36, 29, 0.06), 0 2px 8px rgba(22, 36, 29, 0.03);
-  --glass-shadow-lg: 0 24px 60px -12px rgba(22, 36, 29, 0.12), 0 6px 20px rgba(22, 36, 29, 0.04);
-  --card-hover-shadow: 0 20px 40px -10px rgba(47, 122, 82, 0.16), 0 1px 3px rgba(0, 0, 0, 0.05);
-  --glass-blur: blur(20px);
+  /* Elevation Shadows with Specular Inset Highlights */
+  --glass-shadow: 0 12px 35px -8px rgba(22, 54, 38, 0.08), 0 2px 8px rgba(22, 54, 38, 0.03), inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.95);
+  --glass-shadow-lg: 0 24px 60px -12px rgba(22, 54, 38, 0.14), 0 6px 20px rgba(22, 36, 29, 0.05), inset 0 1px 2px 0 rgba(255, 255, 255, 0.98);
+  --card-hover-shadow: 0 22px 48px -10px rgba(47, 122, 82, 0.20), 0 0 28px rgba(63, 148, 99, 0.15), inset 0 1px 2px rgba(255, 255, 255, 1);
+  --glass-blur: blur(24px) saturate(190%);
   
   /* Sidebar Gradient */
   --sidebar-bg: linear-gradient(185deg, #0E291D 0%, #081B13 100%);
@@ -65,6 +68,33 @@
   --sidebar-w: 275px; --sidebar-w-collapsed: 88px; --topbar-h: 74px; --content-max: 1440px;
 }
 
+/* Dark theme overrides – applied when <html data-theme="dark"> */
+[data-theme="dark"] {
+  --primary: #95CA58;   /* Lime */
+  --accent: #00BCD7;    /* Keep cyan */
+  --bg-app: linear-gradient(135deg, #0E291D 0%, #163C29 100%);
+  --glass-bg: rgba(30,30,30,0.55);
+  --glass-border: rgba(255,255,255,0.15);
+  --glass-shadow: inset 0 1px 1.5px 0 rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.4);
+  --text-primary: #E8F5E9;
+}
+
+/* Reusable glass card class */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+  transition: all var(--dur-med) var(--ease-out);
+}
+.glass-card:hover {
+  background: rgba(255,255,255,0.78);
+  border-color: var(--primary);
+}
+
+
 body[data-role="farmer"]{ 
   --role-accent: var(--role-farmer); 
   --role-accent-soft: #E5F6EC; 
@@ -72,6 +102,33 @@ body[data-role="farmer"]{
   --role-tag-bg: rgba(63, 148, 99, 0.12);
   --role-tag-border: rgba(63, 148, 99, 0.25);
 }
+
+/* Dark theme overrides – applied when <html data-theme="dark"> */
+[data-theme="dark"] {
+  --primary: #95CA58;   /* Lime */
+  --accent: #00BCD7;    /* Keep cyan */
+  --bg-app: linear-gradient(135deg, #0E291D 0%, #163C29 100%);
+  --glass-bg: rgba(30,30,30,0.55);
+  --glass-border: rgba(255,255,255,0.15);
+  --glass-shadow: inset 0 1px 1.5px 0 rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.4);
+  --text-primary: #E8F5E9;
+}
+
+/* Reusable glass card class */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+  transition: all var(--dur-med) var(--ease-out);
+}
+.glass-card:hover {
+  background: rgba(255,255,255,0.78);
+  border-color: var(--primary);
+}
+
 body[data-role="company"]{ 
   --role-accent: var(--role-company); 
   --role-accent-soft: #E2F3F1; 
@@ -79,6 +136,33 @@ body[data-role="company"]{
   --role-tag-bg: rgba(30, 122, 111, 0.12);
   --role-tag-border: rgba(30, 122, 111, 0.25);
 }
+
+/* Dark theme overrides – applied when <html data-theme="dark"> */
+[data-theme="dark"] {
+  --primary: #95CA58;   /* Lime */
+  --accent: #00BCD7;    /* Keep cyan */
+  --bg-app: linear-gradient(135deg, #0E291D 0%, #163C29 100%);
+  --glass-bg: rgba(30,30,30,0.55);
+  --glass-border: rgba(255,255,255,0.15);
+  --glass-shadow: inset 0 1px 1.5px 0 rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.4);
+  --text-primary: #E8F5E9;
+}
+
+/* Reusable glass card class */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+  transition: all var(--dur-med) var(--ease-out);
+}
+.glass-card:hover {
+  background: rgba(255,255,255,0.78);
+  border-color: var(--primary);
+}
+
 body[data-role="admin"]{ 
   --role-accent: var(--role-admin); 
   --role-accent-soft: #EDE6DD; 
@@ -86,6 +170,33 @@ body[data-role="admin"]{
   --role-tag-bg: rgba(107, 79, 59, 0.12);
   --role-tag-border: rgba(107, 79, 59, 0.25);
 }
+
+/* Dark theme overrides – applied when <html data-theme="dark"> */
+[data-theme="dark"] {
+  --primary: #95CA58;   /* Lime */
+  --accent: #00BCD7;    /* Keep cyan */
+  --bg-app: linear-gradient(135deg, #0E291D 0%, #163C29 100%);
+  --glass-bg: rgba(30,30,30,0.55);
+  --glass-border: rgba(255,255,255,0.15);
+  --glass-shadow: inset 0 1px 1.5px 0 rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.4);
+  --text-primary: #E8F5E9;
+}
+
+/* Reusable glass card class */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+  transition: all var(--dur-med) var(--ease-out);
+}
+.glass-card:hover {
+  background: rgba(255,255,255,0.78);
+  border-color: var(--primary);
+}
+
 body:not([data-role]){ 
   --role-accent: var(--leaf-600); 
   --role-accent-soft: #E5F6EC; 
@@ -93,3 +204,30 @@ body:not([data-role]){
   --role-tag-bg: rgba(47, 122, 82, 0.12);
   --role-tag-border: rgba(47, 122, 82, 0.25);
 }
+
+/* Dark theme overrides – applied when <html data-theme="dark"> */
+[data-theme="dark"] {
+  --primary: #95CA58;   /* Lime */
+  --accent: #00BCD7;    /* Keep cyan */
+  --bg-app: linear-gradient(135deg, #0E291D 0%, #163C29 100%);
+  --glass-bg: rgba(30,30,30,0.55);
+  --glass-border: rgba(255,255,255,0.15);
+  --glass-shadow: inset 0 1px 1.5px 0 rgba(255,255,255,0.2), 0 8px 16px rgba(0,0,0,0.4);
+  --text-primary: #E8F5E9;
+}
+
+/* Reusable glass card class */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--glass-shadow);
+  transition: all var(--dur-med) var(--ease-out);
+}
+.glass-card:hover {
+  background: rgba(255,255,255,0.78);
+  border-color: var(--primary);
+}
+
